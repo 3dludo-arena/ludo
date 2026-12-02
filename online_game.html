@@ -10,19 +10,123 @@
         * { box-sizing: border-box; }
         html, body {
             margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-            background: radial-gradient(circle at center, #1e3a8a 0%, #09132e 65%, #030712 100%) !important;
+            background: radial-gradient(circle at center, #14532d 0%, #091e2e 55%, #030712 100%) !important;
             font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none;
         }
         canvas { display: block; touch-action: none; -webkit-tap-highlight-color: transparent; }
 
-        /* Always stays at bottom-left for the active player's thumb */
+        /* TOP HEADER BAR (Home on Left, Room + Mic + Emoji on Right) */
+        #top-header {
+            position: fixed;
+            top: 14px;
+            left: 12px;
+            right: 12px;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        #exit-home-btn {
+            pointer-events: auto;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.94); border: 2px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+        }
+        #exit-home-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        #header-right {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .room-tag {
+            background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #38bdf8; font-size: 10px; font-weight: 800; padding: 6px 8px; border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        #mic-btn {
+            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+            border: 2px solid #22c55e; background: rgba(16, 185, 129, 0.22);
+            color: #4ade80; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+            transition: all 0.2s ease;
+        }
+        #mic-btn.muted {
+            border-color: #ef4444; background: rgba(239, 68, 68, 0.2);
+            color: #f87171; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        #mic-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        /* Single Emoji Trigger Button + Collapsible Popup */
+        #emoji-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        #emoji-toggle-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.94);
+            border: 2px solid rgba(250, 204, 21, 0.55);
+            font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.65);
+        }
+        #emoji-popup {
+            display: none;
+            position: absolute;
+            top: 46px;
+            right: 0;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            border-radius: 999px;
+            padding: 6px 8px;
+            gap: 6px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px);
+            z-index: 100002;
+        }
+        #emoji-popup.open { display: flex; }
+        .emoji-btn {
+            background: rgba(255,255,255,0.08);
+            border: none; border-radius: 50%;
+            width: 34px; height: 34px; font-size: 18px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.12s ease;
+        }
+        .emoji-btn:active { transform: scale(1.25); }
+
+        .floating-emoji-wrap {
+            position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
+            z-index: 99999; pointer-events: none; text-align: center;
+            animation: floatUpEmoji 1.4s ease-out forwards;
+        }
+        .floating-emoji-icon { font-size: 54px; line-height: 1; }
+        .floating-emoji-tag {
+            font-size: 10px; font-weight: 900; background: rgba(15,23,42,0.92);
+            color: #facc15; padding: 2px 8px; border-radius: 10px; margin-top: 2px;
+        }
+        @keyframes floatUpEmoji {
+            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
+            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.18); }
+            100% { opacity: 0; transform: translate(-50%, -100px) scale(0.95); }
+        }
+
+        /* Bottom-left Dice Box sitting cleanly above Ad Banner */
         #ui-bar {
             position: absolute; z-index: 20;
-            bottom: 118px !important; left: 12px !important;
-            background: rgba(15, 23, 42, 0.94); padding: 9px 12px; border-radius: 16px;
+            bottom: 62px !important; left: 12px !important;
+            background: rgba(15, 23, 42, 0.94); padding: 8px 11px; border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.65); border: 1.5px solid rgba(59, 130, 246, 0.7);
             backdrop-filter: blur(10px); color: #fff;
-            display: flex; flex-direction: column; gap: 4px; width: 155px;
+            display: flex; flex-direction: column; gap: 4px; width: 146px;
             transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
@@ -38,73 +142,6 @@
         }
         #roll-btn:disabled { background: #475569; cursor: not-allowed; box-shadow: none; }
         #dice-result { font-size: 11.5px; color: #cbd5e1; font-weight: bold; }
-
-        /* COMPACT VOICE CHAT UI */
-        #voice-panel {
-            position: fixed; top: 16px; right: 12px; z-index: 100000;
-            display: flex; align-items: center; gap: 6px;
-        }
-        .room-tag {
-            background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.5);
-            color: #38bdf8; font-size: 10px; font-weight: 800; padding: 5px 8px; border-radius: 10px;
-            white-space: nowrap;
-        }
-        #mic-btn {
-            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-            border: 2px solid #22c55e; background: rgba(16, 185, 129, 0.22);
-            color: #4ade80; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
-            transition: all 0.2s ease;
-        }
-        #mic-btn.muted {
-            border-color: #ef4444; background: rgba(239, 68, 68, 0.2);
-            color: #f87171; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-        }
-        #mic-btn svg { width: 18px; height: 18px; fill: currentColor; }
-
-        #exit-home-btn {
-            position: fixed; bottom: 66px; left: 12px; z-index: 100000;
-            width: 44px; height: 44px; border-radius: 50%;
-            background: rgba(15, 23, 42, 0.95); border: 2px solid rgba(255, 255, 255, 0.22);
-            color: #ffffff; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
-        }
-        #exit-home-btn svg { width: 20px; height: 20px; fill: currentColor; }
-
-        /* Online Reaction Emojis Bar (Bottom Right) */
-        #emoji-bar {
-            position: fixed; bottom: 66px; right: 12px; z-index: 25;
-            display: flex; gap: 6px;
-            background: rgba(15, 23, 42, 0.88);
-            padding: 6px 8px; border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.16);
-            backdrop-filter: blur(8px);
-        }
-        .emoji-btn {
-            background: rgba(255,255,255,0.08);
-            border: none; border-radius: 50%;
-            width: 32px; height: 32px; font-size: 16px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            transition: transform 0.12s ease;
-        }
-        .emoji-btn:active { transform: scale(1.25); }
-
-        .floating-emoji-wrap {
-            position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%);
-            z-index: 99999; pointer-events: none; text-align: center;
-            animation: floatUpEmoji 1.4s ease-out forwards;
-        }
-        .floating-emoji-icon { font-size: 52px; line-height: 1; }
-        .floating-emoji-tag {
-            font-size: 10px; font-weight: 900; background: rgba(15,23,42,0.9);
-            color: #facc15; padding: 2px 8px; border-radius: 10px; margin-top: 2px;
-        }
-        @keyframes floatUpEmoji {
-            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
-            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
-            100% { opacity: 0; transform: translate(-50%, -95px) scale(0.95); }
-        }
 
         #winner-banner {
             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
@@ -125,17 +162,31 @@
 </head>
 <body>
 
-<div id="voice-panel">
-    <div class="room-tag" id="room-badge">----</div>
-    <button id="mic-btn" class="muted" title="Toggle Voice Chat" onclick="toggleVoiceChat()">
-        <svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
+<!-- TOP HEADER -->
+<div id="top-header">
+    <button id="exit-home-btn" title="Exit Online Match" onclick="exitOnlineMatch()">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
     </button>
+
+    <div id="header-right">
+        <div class="room-tag" id="room-badge">----</div>
+        <button id="mic-btn" class="muted" title="Toggle Voice Chat" onclick="toggleVoiceChat()">
+            <svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
+        </button>
+
+        <div id="emoji-wrapper">
+            <button type="button" id="emoji-toggle-btn" title="Reactions" onclick="toggleEmojiPicker(event)">😊</button>
+            <div id="emoji-popup">
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('❤️')">❤️</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😂')">😂</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('🔥')">🔥</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😭')">😭</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('👏')">👏</button>
+            </div>
+        </div>
+    </div>
 </div>
 <audio id="remote-audio" autoplay playsinline></audio>
-
-<button id="exit-home-btn" title="Exit Online Match" onclick="exitOnlineMatch()">
-    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-</button>
 
 <div id="ui-bar">
     <div class="turn-title" id="you-label">YOU: BLUE</div>
@@ -146,14 +197,6 @@
     <div id="dice-result">Dice: -</div>
     <button id="roll-btn">ROLL DICE</button>
     <div id="msg">Syncing server clock...</div>
-</div>
-
-<!-- Online Quick Reaction Emojis -->
-<div id="emoji-bar">
-    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😂')">😂</button>
-    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('🔥')">🔥</button>
-    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😭')">😭</button>
-    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('👏')">👏</button>
 </div>
 
 <div id="winner-banner">
@@ -196,6 +239,22 @@ document.getElementById('room-badge').innerText = `${roomCode} • ${turnList.le
 document.getElementById('you-label').innerText = `YOU: ${myTeam}`;
 
 const eventsRef = ref(db, `rooms/${roomCode}/events`);
+
+// --- EMOJI PICKER TOGGLE ---
+window.toggleEmojiPicker = function(e) {
+    if (e) e.stopPropagation();
+    playSound(clickAudio);
+    const popup = document.getElementById('emoji-popup');
+    if (popup) popup.classList.toggle('open');
+};
+
+document.addEventListener('pointerdown', (e) => {
+    const wrap = document.getElementById('emoji-wrapper');
+    const popup = document.getElementById('emoji-popup');
+    if (wrap && popup && !wrap.contains(e.target)) {
+        popup.classList.remove('open');
+    }
+});
 
 // --- FIREBASE SERVER CLOCK SYNC ---
 let serverTimeOffset = 0;
@@ -242,6 +301,8 @@ function showFloatingReaction(emoji, senderTeam) {
 
 window.sendOnlineEmoji = function(emoji) {
     playSound(clickAudio);
+    const popup = document.getElementById('emoji-popup');
+    if (popup) popup.classList.remove('open');
     publishScheduledEvent({ type: 'EMOJI', team: myTeam, emoji });
 };
 
@@ -251,12 +312,11 @@ const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-// Camera rotation angle so myTeam's corner always sits at bottom-left of screen
 const TEAM_CAMERA_ANGLES = {
-    BLUE:   0,                 // Default: BLUE is at (-4.4, +4.4) bottom-left
-    RED:    Math.PI / 2,       // Rotate 90° so RED (-4.4, -4.4) moves to bottom-left
-    GREEN:  Math.PI,           // Rotate 180° so GREEN (+4.4, -4.4) moves to bottom-left
-    YELLOW: -Math.PI / 2       // Rotate -90° so YELLOW (+4.4, +4.4) moves to bottom-left
+    BLUE:   0,
+    RED:    Math.PI / 2,
+    GREEN:  Math.PI,
+    YELLOW: -Math.PI / 2
 };
 
 function fitBoardCamera() {
@@ -264,7 +324,7 @@ function fitBoardCamera() {
     const isPortrait = aspect < 1;
     camera.aspect = aspect;
     camera.fov = isPortrait ? 48 : 36;
-    const targetSpan = isPortrait ? 19.2 : 18.2;
+    const targetSpan = isPortrait ? 19.6 : 18.4;
     const fovRad = THREE.MathUtils.degToRad(camera.fov);
     const vDist = (targetSpan / 2) / Math.tan(fovRad / 2);
     const hDist = (targetSpan / 2) / (Math.tan(fovRad / 2) * aspect);
@@ -302,11 +362,175 @@ sun.shadow.camera.bottom = -12;
 sun.shadow.bias = -0.0003;
 scene.add(sun);
 
-// --- BOARD ---
+// --- REALISTIC CARVED WOOD + VINE & LEAF BORDER ---
 const C_RED = 0xef4444, C_GREEN = 0x22c55e, C_YELLOW = 0xeab308, C_BLUE = 0x3b82f6, C_WHITE = 0xffffff;
 
-const frame = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.55, 16.2), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45 }));
-frame.position.y = -0.32; frame.receiveShadow = true; scene.add(frame);
+function createWoodVineTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+
+    const woodGrad = ctx.createLinearGradient(0, 0, 0, 128);
+    woodGrad.addColorStop(0, '#3e1f0d');
+    woodGrad.addColorStop(0.5, '#5c2e14');
+    woodGrad.addColorStop(1, '#2b1408');
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(0, 0, 1024, 128);
+
+    ctx.strokeStyle = 'rgba(20, 8, 2, 0.35)';
+    ctx.lineWidth = 2;
+    for (let y = 4; y < 128; y += 6) {
+        ctx.beginPath();
+        for (let x = 0; x <= 1024; x += 32) {
+            const wy = y + Math.sin(x * 0.02 + y) * 2.5;
+            if (x === 0) ctx.moveTo(x, wy);
+            else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(217, 160, 54, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, 1016, 120);
+
+    ctx.strokeStyle = '#1b4332';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 8) {
+        const y = 64 + Math.sin(x * 0.025) * 26;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#2d6a4f';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    function drawRealLeaf(lx, ly, angle, scale, shade) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        const leafGrad = ctx.createLinearGradient(0, 0, 42, 0);
+        leafGrad.addColorStop(0, shade === 1 ? '#1b4332' : '#2d6a4f');
+        leafGrad.addColorStop(0.6, shade === 1 ? '#40916c' : '#52b788');
+        leafGrad.addColorStop(1, '#74c69d');
+
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(14, -18, 32, -14, 46, 0);
+        ctx.bezierCurveTo(32, 14, 14, 18, 0, 0);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(183, 228, 199, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(40, 0);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    for (let x = 24; x < 1010; x += 44) {
+        const vy = 64 + Math.sin(x * 0.025) * 26;
+        const slope = Math.cos(x * 0.025) * 0.5;
+        drawRealLeaf(x, vy, slope - 0.75, 0.85, 1);
+        drawRealLeaf(x + 18, vy, slope + 0.75, 0.80, 2);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(2, 1);
+    return tex;
+}
+
+const woodVineTex = createWoodVineTexture();
+const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(16.8, 0.62, 16.8),
+    new THREE.MeshStandardMaterial({ map: woodVineTex, roughness: 0.45, metalness: 0.08 })
+);
+frame.position.y = -0.34;
+frame.receiveShadow = true;
+scene.add(frame);
+
+function createForestBorder() {
+    const forestGroup = new THREE.Group();
+
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    leafShape.bezierCurveTo(0.14, 0.14, 0.16, 0.36, 0, 0.52);
+    leafShape.bezierCurveTo(-0.16, 0.36, -0.14, 0.14, 0, 0);
+
+    const realLeafGeo = new THREE.ShapeGeometry(leafShape);
+    const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.45, side: THREE.DoubleSide });
+    const leafMidMat  = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.4, side: THREE.DoubleSide });
+    const leafFreshMat = new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.35, side: THREE.DoubleSide });
+    const stemMat     = new THREE.MeshStandardMaterial({ color: 0x143626, roughness: 0.6 });
+    const brassCornerMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.3, metalness: 0.65 });
+
+    const edge = 8.05;
+
+    const sideConfigs = [
+        { start: [-edge, 0.03, -edge], end: [ edge, 0.03, -edge], axis: 'x' },
+        { start: [-edge, 0.03,  edge], end: [ edge, 0.03,  edge], axis: 'x' },
+        { start: [-edge, 0.03, -edge], end: [-edge, 0.03,  edge], axis: 'z' },
+        { start: [ edge, 0.03, -edge], end: [ edge, 0.03,  edge], axis: 'z' }
+    ];
+
+    sideConfigs.forEach((sc, sIdx) => {
+        const pts = [];
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const pos = -edge + t * (edge * 2);
+            const wave = Math.sin(t * Math.PI * 5 + sIdx) * 0.16;
+            if (sc.axis === 'x') pts.push(new THREE.Vector3(pos, 0.03, sc.start[2] + wave));
+            else pts.push(new THREE.Vector3(sc.start[0] + wave, 0.03, pos));
+        }
+
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.045, 8, false);
+        const vineMesh = new THREE.Mesh(tubeGeo, stemMat);
+        forestGroup.add(vineMesh);
+
+        for (let k = 1; k < 24; k++) {
+            const t = k / 24;
+            const pt = curve.getPoint(t);
+            const tangent = curve.getTangent(t);
+            const baseAngle = Math.atan2(tangent.x, tangent.z);
+
+            [-1, 1].forEach((sideSign, idx) => {
+                const matPick = (k + idx) % 3 === 0 ? leafDarkMat : ((k + idx) % 2 === 0 ? leafMidMat : leafFreshMat);
+                const leaf = new THREE.Mesh(realLeafGeo, matPick);
+                leaf.position.set(pt.x, 0.045 + (idx * 0.008), pt.z);
+                leaf.rotation.x = -Math.PI / 2 + (sideSign * 0.18);
+                leaf.rotation.z = baseAngle + (sideSign * 0.85);
+                const s = 0.72 + ((k % 3) * 0.14);
+                leaf.scale.set(s, s, s);
+                forestGroup.add(leaf);
+            });
+        }
+    });
+
+    const corners = [[-edge, -edge], [edge, -edge], [edge, edge], [-edge, edge]];
+    corners.forEach(([cx, cz]) => {
+        const medallion = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 24), brassCornerMat);
+        medallion.position.set(cx, 0.02, cz);
+        const innerGem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 16), leafDarkMat);
+        innerGem.position.set(cx, 0.025, cz);
+        forestGroup.add(medallion, innerGem);
+    });
+
+    scene.add(forestGroup);
+}
+createForestBorder();
 
 const boardPlate = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.54, 15.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 }));
 boardPlate.position.y = -0.28; boardPlate.receiveShadow = true; scene.add(boardPlate);

@@ -15,7 +15,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: radial-gradient(circle at center, #1e3a8a 0%, #09132e 65%, #030712 100%) !important;
+            background: radial-gradient(circle at center, #14532d 0%, #091e2e 55%, #030712 100%) !important;
             font-family: 'Segoe UI', Tahoma, sans-serif;
             user-select: none;
         }
@@ -26,37 +26,137 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* TOP HEADER BAR */
+        #top-header {
+            position: fixed;
+            top: 14px;
+            left: 12px;
+            right: 12px;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        #exit-home-btn {
+            pointer-events: auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.94);
+            border: 2px solid rgba(59, 130, 246, 0.65);
+            color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+            transition: transform 0.15s ease;
+        }
+        #exit-home-btn:active { transform: scale(0.94); }
+        #exit-home-btn svg { width: 21px; height: 21px; fill: currentColor; }
+
+        /* Single Emoji Trigger Button + Collapsible Popup */
+        #emoji-wrapper {
+            pointer-events: auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        #emoji-toggle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.94);
+            border: 2px solid rgba(250, 204, 21, 0.55);
+            font-size: 21px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+        }
+        #emoji-popup {
+            display: none;
+            position: absolute;
+            top: 52px;
+            right: 0;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            border-radius: 999px;
+            padding: 6px 8px;
+            gap: 6px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px);
+            z-index: 100002;
+        }
+        #emoji-popup.open { display: flex; }
+        .emoji-btn {
+            background: rgba(255,255,255,0.08);
+            border: none;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease;
+        }
+        .emoji-btn:active { transform: scale(1.25); }
+
+        .floating-emoji {
+            position: fixed;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 56px;
+            z-index: 99999;
+            pointer-events: none;
+            animation: floatUpEmoji 1.35s ease-out forwards;
+        }
+        @keyframes floatUpEmoji {
+            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
+            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.18); }
+            100% { opacity: 0; transform: translate(-50%, -100px) scale(0.95); }
+        }
+
+        /* COMPACT TURN & DICE UI BOX */
         #ui-bar {
             position: absolute;
             z-index: 20;
             background: rgba(15, 23, 42, 0.94);
-            padding: 10px 14px;
-            border-radius: 16px;
+            padding: 8px 11px;
+            border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.65);
             border: 1.5px solid rgba(255,255,255,0.18);
             backdrop-filter: blur(10px);
             color: #fff;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            width: 170px;
+            gap: 4px;
+            width: 146px;
             transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        .pos-red { top: 74px !important; left: 16px; border-color: rgba(239, 68, 68, 0.6) !important; }
-        .pos-green { top: 18px !important; right: 16px; border-color: rgba(34, 197, 94, 0.6) !important; }
-        .pos-yellow { bottom: 68px !important; right: 16px; border-color: rgba(234, 179, 8, 0.6) !important; }
-        .pos-blue { bottom: 68px !important; left: 16px; border-color: rgba(59, 130, 246, 0.75) !important; }
+        .pos-red { top: 68px !important; left: 12px; border-color: rgba(239, 68, 68, 0.65) !important; }
+        .pos-green { top: 68px !important; right: 12px; border-color: rgba(34, 197, 94, 0.65) !important; }
+        .pos-yellow { bottom: 62px !important; right: 12px; border-color: rgba(234, 179, 8, 0.65) !important; }
+        .pos-blue { bottom: 62px !important; left: 12px; border-color: rgba(59, 130, 246, 0.75) !important; }
 
-        .turn-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8; font-weight: 700; }
-        .turn-row { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-        #msg { font-size: 11px; color: #f8fafc; font-weight: 600; line-height: 1.3; }
+        .turn-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1.4px; color: #94a3b8; font-weight: 700; }
+        .turn-row { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        #msg { font-size: 10.5px; color: #f8fafc; font-weight: 600; line-height: 1.3; }
 
         #roll-btn {
             margin-top: 2px;
-            padding: 10px 12px;
-            font-size: 13.5px;
+            padding: 8px 10px;
+            font-size: 12.5px;
             font-weight: 800;
             background: #3b82f6;
             color: white;
@@ -68,75 +168,7 @@
         }
         #roll-btn:hover:not(:disabled) { transform: scale(1.03); }
         #roll-btn:disabled { background: #475569; cursor: not-allowed; box-shadow: none; transform: none; }
-        #dice-result { font-size: 12px; color: #cbd5e1; font-weight: bold; }
-
-        /* Top Left Home Button so it never overlaps Blue Roll Box */
-        #exit-home-btn {
-            position: fixed;
-            top: 18px;
-            left: 16px;
-            z-index: 100000;
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            background: rgba(15, 23, 42, 0.95);
-            border: 2px solid rgba(59, 130, 246, 0.6);
-            color: #3b82f6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.65);
-            backdrop-filter: blur(10px);
-            transition: transform 0.15s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        #exit-home-btn:hover { transform: scale(1.08); }
-        #exit-home-btn svg { width: 22px; height: 22px; fill: currentColor; }
-
-        /* Quick Reaction Emojis Bar (Bottom Right) */
-        #emoji-bar {
-            position: fixed;
-            bottom: 68px;
-            right: 16px;
-            z-index: 25;
-            display: flex;
-            gap: 6px;
-            background: rgba(15, 23, 42, 0.88);
-            padding: 6px 8px;
-            border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.16);
-            backdrop-filter: blur(8px);
-        }
-        .emoji-btn {
-            background: rgba(255,255,255,0.08);
-            border: none;
-            border-radius: 50%;
-            width: 34px;
-            height: 34px;
-            font-size: 17px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.12s ease;
-        }
-        .emoji-btn:active { transform: scale(1.25); }
-
-        .floating-emoji {
-            position: fixed;
-            bottom: 125px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 54px;
-            z-index: 99999;
-            pointer-events: none;
-            animation: floatUpEmoji 1.3s ease-out forwards;
-        }
-        @keyframes floatUpEmoji {
-            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
-            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
-            100% { opacity: 0; transform: translate(-50%, -95px) scale(0.95); }
-        }
+        #dice-result { font-size: 11.5px; color: #cbd5e1; font-weight: bold; }
 
         #fireworks-canvas {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -191,11 +223,25 @@
 </head>
 <body>
 
-<button id="exit-home-btn" title="Dashboard" onclick="exitToDashboard()">
-    <svg viewBox="0 0 24 24">
-        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-    </svg>
-</button>
+<!-- TOP HEADER (Home on Left, Single Emoji Trigger on Right) -->
+<div id="top-header">
+    <button id="exit-home-btn" title="Dashboard" onclick="exitToDashboard()">
+        <svg viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+    </button>
+
+    <div id="emoji-wrapper">
+        <button type="button" id="emoji-toggle-btn" title="Reactions" onclick="toggleEmojiPicker(event)">😊</button>
+        <div id="emoji-popup">
+            <button type="button" class="emoji-btn" onclick="sendReactionEmoji('❤️')">❤️</button>
+            <button type="button" class="emoji-btn" onclick="sendReactionEmoji('😂')">😂</button>
+            <button type="button" class="emoji-btn" onclick="sendReactionEmoji('🔥')">🔥</button>
+            <button type="button" class="emoji-btn" onclick="sendReactionEmoji('😭')">😭</button>
+            <button type="button" class="emoji-btn" onclick="sendReactionEmoji('👏')">👏</button>
+        </div>
+    </div>
+</div>
 
 <div id="ui-bar" class="pos-blue">
     <div class="turn-title">Current Turn</div>
@@ -206,14 +252,6 @@
     <div id="dice-result">Dice: -</div>
     <button id="roll-btn">ROLL DICE</button>
     <div id="msg">Click button ya 3D Dice par tap karo!</div>
-</div>
-
-<!-- Quick Reaction Emojis -->
-<div id="emoji-bar">
-    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('😂')">😂</button>
-    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('🔥')">🔥</button>
-    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('😭')">😭</button>
-    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('👏')">👏</button>
 </div>
 
 <canvas id="fireworks-canvas"></canvas>
@@ -232,13 +270,41 @@
 const MATCH_STATE_KEY = "ludo_active_match_state_v4";
 const PROFILE_KEY = "ludo_user_profile_v4";
 
+// --- 1. PARAMETERS & CONFIG (Hide Emoji immediately in AI mode) ---
+const urlParams = new URLSearchParams(window.location.search);
+const selectedMode = (urlParams.get('mode') || '4').toLowerCase();
+const isAIMode = (selectedMode === 'ai');
+
+if (isAIMode) {
+    const ew = document.getElementById('emoji-wrapper');
+    if (ew) ew.style.display = 'none';
+}
+
+function toggleEmojiPicker(e) {
+    if (e) e.stopPropagation();
+    playSound(clickAudio);
+    const popup = document.getElementById('emoji-popup');
+    if (popup) popup.classList.toggle('open');
+}
+
+document.addEventListener('pointerdown', (e) => {
+    const wrap = document.getElementById('emoji-wrapper');
+    const popup = document.getElementById('emoji-popup');
+    if (wrap && popup && !wrap.contains(e.target)) {
+        popup.classList.remove('open');
+    }
+});
+
 function sendReactionEmoji(emoji) {
     playSound(clickAudio);
+    const popup = document.getElementById('emoji-popup');
+    if (popup) popup.classList.remove('open');
+
     const el = document.createElement('div');
     el.className = 'floating-emoji';
     el.innerText = emoji;
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1350);
+    setTimeout(() => el.remove(), 1400);
 }
 
 // --- CLEAN ENGLISH OFFLINE / NO-INTERNET POPUP ---
@@ -316,19 +382,7 @@ const unlockGameAudio = () => {
 window.addEventListener('pointerdown', unlockGameAudio);
 window.addEventListener('click', unlockGameAudio);
 
-// --- 1. PARAMETERS & CONFIG ---
-const urlParams = new URLSearchParams(window.location.search);
-const selectedMode = urlParams.get('mode') || '4';
-
-let isAIMode = (selectedMode === 'ai');
-
-if (isAIMode) {
-    const eb = document.getElementById('emoji-bar');
-    if (eb) eb.style.display = 'none';
-}
-// Human always starts at bottom-left BLUE; Bot gets opposite top-right GREEN
 let turnList = ["BLUE", "GREEN"];
-
 if (selectedMode === '3') turnList = ["BLUE", "RED", "GREEN"];
 else if (selectedMode === '4') turnList = ["BLUE", "RED", "GREEN", "YELLOW"];
 else if (selectedMode === 'ai' || selectedMode === '2') turnList = ["BLUE", "GREEN"];
@@ -346,7 +400,7 @@ function fitBoardCamera() {
     camera.aspect = aspect;
     camera.fov = isPortrait ? 48 : 36;
 
-    const targetSpan = isPortrait ? 19.2 : 18.2;
+    const targetSpan = isPortrait ? 19.6 : 18.4;
     const fovRad = THREE.MathUtils.degToRad(camera.fov);
     const vDist = (targetSpan / 2) / Math.tan(fovRad / 2);
     const hDist = (targetSpan / 2) / (Math.tan(fovRad / 2) * aspect);
@@ -381,20 +435,179 @@ sun.shadow.camera.bottom = -12;
 sun.shadow.bias = -0.0003;
 scene.add(sun);
 
-// --- 3. BOARD ASSETS ---
+// --- 3. REALISTIC CARVED WOOD + VINE & LEAF BORDER ---
 const C_RED    = 0xef4444;
 const C_GREEN  = 0x22c55e;
 const C_YELLOW = 0xeab308;
 const C_BLUE   = 0x3b82f6;
 const C_WHITE  = 0xffffff;
 
+function createWoodVineTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+
+    const woodGrad = ctx.createLinearGradient(0, 0, 0, 128);
+    woodGrad.addColorStop(0, '#3e1f0d');
+    woodGrad.addColorStop(0.5, '#5c2e14');
+    woodGrad.addColorStop(1, '#2b1408');
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(0, 0, 1024, 128);
+
+    ctx.strokeStyle = 'rgba(20, 8, 2, 0.35)';
+    ctx.lineWidth = 2;
+    for (let y = 4; y < 128; y += 6) {
+        ctx.beginPath();
+        for (let x = 0; x <= 1024; x += 32) {
+            const wy = y + Math.sin(x * 0.02 + y) * 2.5;
+            if (x === 0) ctx.moveTo(x, wy);
+            else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(217, 160, 54, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, 1016, 120);
+
+    ctx.strokeStyle = '#1b4332';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 8) {
+        const y = 64 + Math.sin(x * 0.025) * 26;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#2d6a4f';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    function drawRealLeaf(lx, ly, angle, scale, shade) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        const leafGrad = ctx.createLinearGradient(0, 0, 42, 0);
+        leafGrad.addColorStop(0, shade === 1 ? '#1b4332' : '#2d6a4f');
+        leafGrad.addColorStop(0.6, shade === 1 ? '#40916c' : '#52b788');
+        leafGrad.addColorStop(1, '#74c69d');
+
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(14, -18, 32, -14, 46, 0);
+        ctx.bezierCurveTo(32, 14, 14, 18, 0, 0);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(183, 228, 199, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(40, 0);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    for (let x = 24; x < 1010; x += 44) {
+        const vy = 64 + Math.sin(x * 0.025) * 26;
+        const slope = Math.cos(x * 0.025) * 0.5;
+        drawRealLeaf(x, vy, slope - 0.75, 0.85, 1);
+        drawRealLeaf(x + 18, vy, slope + 0.75, 0.80, 2);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(2, 1);
+    return tex;
+}
+
+const woodVineTex = createWoodVineTexture();
 const frame = new THREE.Mesh(
-    new THREE.BoxGeometry(16.2, 0.55, 16.2),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45 })
+    new THREE.BoxGeometry(16.8, 0.62, 16.8),
+    new THREE.MeshStandardMaterial({ map: woodVineTex, roughness: 0.45, metalness: 0.08 })
 );
-frame.position.y = -0.32;
+frame.position.y = -0.34;
 frame.receiveShadow = true;
 scene.add(frame);
+
+function createForestBorder() {
+    const forestGroup = new THREE.Group();
+
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    leafShape.bezierCurveTo(0.14, 0.14, 0.16, 0.36, 0, 0.52);
+    leafShape.bezierCurveTo(-0.16, 0.36, -0.14, 0.14, 0, 0);
+
+    const realLeafGeo = new THREE.ShapeGeometry(leafShape);
+    const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.45, side: THREE.DoubleSide });
+    const leafMidMat  = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.4, side: THREE.DoubleSide });
+    const leafFreshMat = new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.35, side: THREE.DoubleSide });
+    const stemMat     = new THREE.MeshStandardMaterial({ color: 0x143626, roughness: 0.6 });
+    const brassCornerMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.3, metalness: 0.65 });
+
+    const edge = 8.05;
+
+    const sideConfigs = [
+        { start: [-edge, 0.03, -edge], end: [ edge, 0.03, -edge], axis: 'x' },
+        { start: [-edge, 0.03,  edge], end: [ edge, 0.03,  edge], axis: 'x' },
+        { start: [-edge, 0.03, -edge], end: [-edge, 0.03,  edge], axis: 'z' },
+        { start: [ edge, 0.03, -edge], end: [ edge, 0.03,  edge], axis: 'z' }
+    ];
+
+    sideConfigs.forEach((sc, sIdx) => {
+        const pts = [];
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const pos = -edge + t * (edge * 2);
+            const wave = Math.sin(t * Math.PI * 5 + sIdx) * 0.16;
+            if (sc.axis === 'x') pts.push(new THREE.Vector3(pos, 0.03, sc.start[2] + wave));
+            else pts.push(new THREE.Vector3(sc.start[0] + wave, 0.03, pos));
+        }
+
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.045, 8, false);
+        const vineMesh = new THREE.Mesh(tubeGeo, stemMat);
+        forestGroup.add(vineMesh);
+
+        for (let k = 1; k < 24; k++) {
+            const t = k / 24;
+            const pt = curve.getPoint(t);
+            const tangent = curve.getTangent(t);
+            const baseAngle = Math.atan2(tangent.x, tangent.z);
+
+            [-1, 1].forEach((sideSign, idx) => {
+                const matPick = (k + idx) % 3 === 0 ? leafDarkMat : ((k + idx) % 2 === 0 ? leafMidMat : leafFreshMat);
+                const leaf = new THREE.Mesh(realLeafGeo, matPick);
+                leaf.position.set(pt.x, 0.045 + (idx * 0.008), pt.z);
+                leaf.rotation.x = -Math.PI / 2 + (sideSign * 0.18);
+                leaf.rotation.z = baseAngle + (sideSign * 0.85);
+                const s = 0.72 + ((k % 3) * 0.14);
+                leaf.scale.set(s, s, s);
+                forestGroup.add(leaf);
+            });
+        }
+    });
+
+    const corners = [[-edge, -edge], [edge, -edge], [edge, edge], [-edge, edge]];
+    corners.forEach(([cx, cz]) => {
+        const medallion = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 24), brassCornerMat);
+        medallion.position.set(cx, 0.02, cz);
+        const innerGem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 16), leafDarkMat);
+        innerGem.position.set(cx, 0.025, cz);
+        forestGroup.add(medallion, innerGem);
+    });
+
+    scene.add(forestGroup);
+}
+createForestBorder();
 
 const boardPlate = new THREE.Mesh(
     new THREE.BoxGeometry(15.2, 0.54, 15.2),
