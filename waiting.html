@@ -52,14 +52,14 @@
         .btn-wa { background: #22c55e; color: #fff; }
         .share-hint { font-size: 11px; color: #94a3b8; font-weight: 600; }
 
-        /* HOST CARD */
+        /* HOST CARD (BLUE) */
         .host-card {
             display: flex; flex-direction: column; align-items: center; gap: 5px;
         }
         .avatar-box {
             width: 72px; height: 72px; border-radius: 16px; background: #1e293b;
-            border: 3px solid #ef4444; display: flex; align-items: center; justify-content: center;
-            font-size: 38px; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+            border: 3px solid #3b82f6; display: flex; align-items: center; justify-content: center;
+            font-size: 38px; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
         }
         .player-name { font-size: 13px; font-weight: 800; color: #fff; }
         .team-pill { font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
@@ -69,7 +69,7 @@
             text-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
         }
 
-        /* 3 OPPONENT SLOTS */
+        /* 3 OPPONENT SLOTS (GREEN, YELLOW, RED) */
         .opponents-grid {
             width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
         }
@@ -115,16 +115,16 @@
         <div class="share-hint">Share this room code with friends (Up to 4 Players)</div>
     </div>
 
-    <!-- HOST (RED) -->
+    <!-- HOST (BLUE) -->
     <div class="host-card">
         <div class="avatar-box" id="host-avatar">🧑‍🎤</div>
         <div class="player-name" id="host-name">Waiting...</div>
-        <span class="team-pill" style="background:#ef4444;">HOST • RED</span>
+        <span class="team-pill" style="background:#3b82f6;">HOST • BLUE</span>
     </div>
 
     <div class="vs-badge">VS</div>
 
-    <!-- 3 OPPONENT SLOTS (GREEN, YELLOW, BLUE) -->
+    <!-- 3 OPPONENT SLOTS (GREEN, YELLOW, RED) -->
     <div class="opponents-grid">
         <div class="opp-slot" id="slot-GREEN">
             <div class="slot-avatar" id="av-GREEN">👤+</div>
@@ -136,10 +136,10 @@
             <div class="slot-name" id="nm-YELLOW">Empty</div>
             <span class="team-pill" style="background:#eab308;color:#422006;">YELLOW</span>
         </div>
-        <div class="opp-slot" id="slot-BLUE">
-            <div class="slot-avatar" id="av-BLUE">👤+</div>
-            <div class="slot-name" id="nm-BLUE">Empty</div>
-            <span class="team-pill" style="background:#3b82f6;">BLUE</span>
+        <div class="opp-slot" id="slot-RED">
+            <div class="slot-avatar" id="av-RED">👤+</div>
+            <div class="slot-name" id="nm-RED">Empty</div>
+            <span class="team-pill" style="background:#ef4444;">RED</span>
         </div>
     </div>
 
@@ -170,19 +170,19 @@ const params = new URLSearchParams(window.location.search);
 const mode = params.get('mode') || 'create';
 let roomCode = (params.get('room') || '').trim();
 
-let myProfile = { name: "Player", avatar: "🧑‍🎤" };
+let myProfile = { name: "User", avatar: "🧑‍🎤" };
 try {
     const saved = JSON.parse(localStorage.getItem("ludo_user_profile_v4") || "null");
     if (saved && saved.name) myProfile = saved;
 } catch (e) {}
 
-const TEAM_ORDER = ["RED", "GREEN", "YELLOW", "BLUE"];
-let myTeam = "RED";
+const TEAM_ORDER = ["BLUE", "GREEN", "YELLOW", "RED"];
+let myTeam = "BLUE";
 
 async function initRoom() {
     if (mode === 'create') {
         roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-        myTeam = "RED";
+        myTeam = "BLUE";
         document.getElementById('display-code').innerText = roomCode;
 
         const roomRef = ref(db, `rooms/${roomCode}`);
@@ -190,7 +190,7 @@ async function initRoom() {
             status: "waiting",
             createdAt: Date.now(),
             players: {
-                RED: { name: myProfile.name, avatar: myProfile.avatar || "🧑‍🎤" }
+                BLUE: { name: myProfile.name, avatar: myProfile.avatar || "🧑‍🎤" }
             }
         });
     } else {
@@ -241,20 +241,20 @@ function listenRoomUpdates() {
         const players = data.players || {};
         const joinedTeams = TEAM_ORDER.filter(t => players[t]);
 
-        // Host (RED) UI
-        if (players.RED) {
-            document.getElementById('host-avatar').innerText = players.RED.avatar || "🧑‍🎤";
-            document.getElementById('host-name').innerText = players.RED.name;
+        // Host (BLUE) UI
+        if (players.BLUE) {
+            document.getElementById('host-avatar').innerText = players.BLUE.avatar || "🧑‍🎤";
+            document.getElementById('host-name').innerText = players.BLUE.name;
         }
 
-        // Opponents (GREEN, YELLOW, BLUE) UI
-        ["GREEN", "YELLOW", "BLUE"].forEach(team => {
+        // Opponents (GREEN, YELLOW, RED) UI
+        ["GREEN", "YELLOW", "RED"].forEach(team => {
             const slotEl = document.getElementById(`slot-${team}`);
             const avEl = document.getElementById(`av-${team}`);
             const nmEl = document.getElementById(`nm-${team}`);
             if (players[team]) {
                 slotEl.classList.add('joined');
-                slotEl.style.borderColor = team === "GREEN" ? "#22c55e" : (team === "YELLOW" ? "#eab308" : "#3b82f6");
+                slotEl.style.borderColor = team === "GREEN" ? "#22c55e" : (team === "YELLOW" ? "#eab308" : "#ef4444");
                 avEl.innerText = players[team].avatar || "🥷";
                 nmEl.innerText = players[team].name;
             } else {
@@ -269,7 +269,7 @@ function listenRoomUpdates() {
         const playBtn = document.getElementById('play-now-btn');
 
         if (joinedTeams.length >= 2) {
-            if (myTeam === "RED") {
+            if (myTeam === "BLUE") {
                 statusEl.innerText = `${joinedTeams.length} Players Ready! Match shuru karein:`;
                 playBtn.style.display = "block";
             } else {
@@ -281,7 +281,6 @@ function listenRoomUpdates() {
             playBtn.style.display = "none";
         }
 
-        // Host ne PLAY dabaya toh sabhi players game me jayenge
         if (data.status === "started") {
             const activeStr = (data.activeTeams || joinedTeams).join(',');
             window.location.href = `online_game.html?room=${roomCode}&team=${myTeam}&players=${activeStr}`;

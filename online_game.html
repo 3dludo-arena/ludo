@@ -15,18 +15,16 @@
         }
         canvas { display: block; touch-action: none; -webkit-tap-highlight-color: transparent; }
 
+        /* Always stays at bottom-left for the active player's thumb */
         #ui-bar {
             position: absolute; z-index: 20;
-            background: rgba(15, 23, 42, 0.92); padding: 9px 12px; border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.65); border: 1.5px solid rgba(255,255,255,0.18);
+            bottom: 118px !important; left: 12px !important;
+            background: rgba(15, 23, 42, 0.94); padding: 9px 12px; border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.65); border: 1.5px solid rgba(59, 130, 246, 0.7);
             backdrop-filter: blur(10px); color: #fff;
-            display: flex; flex-direction: column; gap: 4px; width: 150px;
+            display: flex; flex-direction: column; gap: 4px; width: 155px;
             transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         }
-        .pos-red    { top: 16px !important; left: 12px; border-color: rgba(239, 68, 68, 0.7) !important; }
-        .pos-green  { top: 64px !important; right: 12px; border-color: rgba(34, 197, 94, 0.7) !important; }
-        .pos-yellow { bottom: 66px !important; right: 12px; border-color: rgba(234, 179, 8, 0.7) !important; }
-        .pos-blue   { bottom: 118px !important; left: 12px; border-color: rgba(59, 130, 246, 0.7) !important; }
 
         .turn-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px; color: #94a3b8; font-weight: 700; }
         .turn-row { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -34,8 +32,8 @@
         #msg { font-size: 10.5px; color: #f8fafc; font-weight: 600; line-height: 1.3; }
 
         #roll-btn {
-            margin-top: 2px; padding: 7px 10px; font-size: 12px; font-weight: 800;
-            background: #ef4444; color: white; border: none; border-radius: 10px;
+            margin-top: 2px; padding: 8px 10px; font-size: 12.5px; font-weight: 800;
+            background: #3b82f6; color: white; border: none; border-radius: 10px;
             cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
         }
         #roll-btn:disabled { background: #475569; cursor: not-allowed; box-shadow: none; }
@@ -74,6 +72,40 @@
         }
         #exit-home-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
+        /* Online Reaction Emojis Bar (Bottom Right) */
+        #emoji-bar {
+            position: fixed; bottom: 66px; right: 12px; z-index: 25;
+            display: flex; gap: 6px;
+            background: rgba(15, 23, 42, 0.88);
+            padding: 6px 8px; border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.16);
+            backdrop-filter: blur(8px);
+        }
+        .emoji-btn {
+            background: rgba(255,255,255,0.08);
+            border: none; border-radius: 50%;
+            width: 32px; height: 32px; font-size: 16px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.12s ease;
+        }
+        .emoji-btn:active { transform: scale(1.25); }
+
+        .floating-emoji-wrap {
+            position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%);
+            z-index: 99999; pointer-events: none; text-align: center;
+            animation: floatUpEmoji 1.4s ease-out forwards;
+        }
+        .floating-emoji-icon { font-size: 52px; line-height: 1; }
+        .floating-emoji-tag {
+            font-size: 10px; font-weight: 900; background: rgba(15,23,42,0.9);
+            color: #facc15; padding: 2px 8px; border-radius: 10px; margin-top: 2px;
+        }
+        @keyframes floatUpEmoji {
+            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
+            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -95px) scale(0.95); }
+        }
+
         #winner-banner {
             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
             background: rgba(15, 23, 42, 0.98); padding: 24px 16px; border-radius: 24px;
@@ -105,19 +137,27 @@
     <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
 </button>
 
-<div id="ui-bar" class="pos-red">
-    <div class="turn-title" id="you-label">YOU: RED</div>
+<div id="ui-bar">
+    <div class="turn-title" id="you-label">YOU: BLUE</div>
     <div class="turn-row">
-        <span class="dot" id="turn-dot" style="background: #ef4444;"></span>
-        <span id="turn-txt">RED</span>
+        <span class="dot" id="turn-dot" style="background: #3b82f6;"></span>
+        <span id="turn-txt">BLUE</span>
     </div>
     <div id="dice-result">Dice: -</div>
     <button id="roll-btn">ROLL DICE</button>
     <div id="msg">Syncing server clock...</div>
 </div>
 
+<!-- Online Quick Reaction Emojis -->
+<div id="emoji-bar">
+    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😂')">😂</button>
+    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('🔥')">🔥</button>
+    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😭')">😭</button>
+    <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('👏')">👏</button>
+</div>
+
 <div id="winner-banner">
-    <div id="winner-title">🏆 RED WINS! 🏆</div>
+    <div id="winner-title">🏆 BLUE WINS! 🏆</div>
     <div id="winner-sub">Online Match Over!</div>
     <button class="end-btn" onclick="window.location.href='index.html'">RETURN TO DASHBOARD 🏠</button>
 </div>
@@ -141,16 +181,16 @@ const db = getDatabase(app);
 
 const urlParams = new URLSearchParams(window.location.search);
 const roomCode = urlParams.get('room') || '0000';
-const myTeam = (urlParams.get('team') || 'RED').toUpperCase();
-const oppTeam = (myTeam === 'RED') ? 'YELLOW' : 'RED';
+const myTeam = (urlParams.get('team') || 'BLUE').toUpperCase();
 
-// Dynamic 2, 3, or 4 Players from waiting room
-const VALID_TEAMS = ["RED", "GREEN", "YELLOW", "BLUE"];
+const VALID_TEAMS = ["BLUE", "GREEN", "YELLOW", "RED"];
 const playersParam = urlParams.get('players');
 let turnList = playersParam
     ? playersParam.split(',').map(t => t.trim().toUpperCase()).filter(t => VALID_TEAMS.includes(t))
-    : ["RED", "YELLOW"];
-if (turnList.length < 2) turnList = ["RED", "YELLOW"];
+    : ["BLUE", "GREEN"];
+if (turnList.length < 2) turnList = ["BLUE", "GREEN"];
+
+const oppTeam = turnList.find(t => t !== myTeam) || 'GREEN';
 
 document.getElementById('room-badge').innerText = `${roomCode} • ${turnList.length}P`;
 document.getElementById('you-label').innerText = `YOU: ${myTeam}`;
@@ -192,11 +232,32 @@ function playSound(audio) {
     try { audio.currentTime = 0; const p = audio.play(); if (p !== undefined) p.catch(() => {}); } catch(e) {}
 }
 
-// --- 3D SCENE & AUTO-FIT CAMERA ---
+function showFloatingReaction(emoji, senderTeam) {
+    const wrap = document.createElement('div');
+    wrap.className = 'floating-emoji-wrap';
+    wrap.innerHTML = `<div class="floating-emoji-icon">${emoji}</div><div class="floating-emoji-tag">${senderTeam}</div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1450);
+}
+
+window.sendOnlineEmoji = function(emoji) {
+    playSound(clickAudio);
+    publishScheduledEvent({ type: 'EMOJI', team: myTeam, emoji });
+};
+
+// --- 3D SCENE & PERSPECTIVE CAMERA (ROTATES SO MY TEAM IS ALWAYS BOTTOM-LEFT) ---
 const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+// Camera rotation angle so myTeam's corner always sits at bottom-left of screen
+const TEAM_CAMERA_ANGLES = {
+    BLUE:   0,                 // Default: BLUE is at (-4.4, +4.4) bottom-left
+    RED:    Math.PI / 2,       // Rotate 90° so RED (-4.4, -4.4) moves to bottom-left
+    GREEN:  Math.PI,           // Rotate 180° so GREEN (+4.4, -4.4) moves to bottom-left
+    YELLOW: -Math.PI / 2       // Rotate -90° so YELLOW (+4.4, +4.4) moves to bottom-left
+};
 
 function fitBoardCamera() {
     const aspect = window.innerWidth / window.innerHeight;
@@ -208,7 +269,13 @@ function fitBoardCamera() {
     const vDist = (targetSpan / 2) / Math.tan(fovRad / 2);
     const hDist = (targetSpan / 2) / (Math.tan(fovRad / 2) * aspect);
     const dist = Math.max(vDist, hDist);
-    camera.position.set(0, dist * 0.82, dist * 0.57);
+
+    const theta = TEAM_CAMERA_ANGLES[myTeam] || 0;
+    const radius = dist * 0.57;
+    const camX = Math.sin(theta) * radius;
+    const camZ = Math.cos(theta) * radius;
+
+    camera.position.set(camX, dist * 0.82, camZ);
     camera.lookAt(0, -0.4, 0);
     camera.updateProjectionMatrix();
 }
@@ -310,10 +377,10 @@ HOME_RUNS.BLUE.forEach(p => renderTile(p, C_BLUE));
 
 // --- ALL 4 TEAMS CONFIG ---
 const TEAMS = {
-    RED:    { hex: C_RED,    startIdx: 0,  homeBase: [-4.4, -4.4], posClass: 'pos-red' },
-    GREEN:  { hex: C_GREEN,  startIdx: 13, homeBase: [ 4.4, -4.4], posClass: 'pos-green' },
-    YELLOW: { hex: C_YELLOW, startIdx: 26, homeBase: [ 4.4,  4.4], posClass: 'pos-yellow' },
-    BLUE:   { hex: C_BLUE,   startIdx: 39, homeBase: [-4.4,  4.4], posClass: 'pos-blue' }
+    RED:    { hex: C_RED,    startIdx: 0,  homeBase: [-4.4, -4.4] },
+    GREEN:  { hex: C_GREEN,  startIdx: 13, homeBase: [ 4.4, -4.4] },
+    YELLOW: { hex: C_YELLOW, startIdx: 26, homeBase: [ 4.4,  4.4] },
+    BLUE:   { hex: C_BLUE,   startIdx: 39, homeBase: [-4.4,  4.4] }
 };
 const offsets = [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]];
 const allPawns = [], clickableMeshes = [];
@@ -444,6 +511,11 @@ onChildAdded(eventsRef, (snap) => {
     const ev = snap.val();
     if (!ev) return;
 
+    if (ev.type === 'EMOJI') {
+        showFloatingReaction(ev.emoji, ev.team || 'PLAYER');
+        return;
+    }
+
     if (ev.type === 'ROLL') {
         rollPending = true;
         rollBtn.disabled = true;
@@ -478,7 +550,7 @@ function updateTurnDisplay(team, isBonus) {
     uiBar.style.display = isMyTurn ? 'flex' : 'none';
 
     if (isMyTurn) {
-        uiBar.className = TEAMS[team].posClass;
+        uiBar.style.borderColor = hexStr;
         turnTxt.innerText = `${team} (YOU)`;
         turnDot.style.background = hexStr;
         rollBtn.style.background = hexStr;
@@ -639,14 +711,14 @@ window.exitOnlineMatch = function() {
 };
 
 // =========================================================
-// GLOBAL LIVE VOICE CHAT (PERSONAL EXPRESSTURN + AUTO-RETRY)
+// GLOBAL LIVE VOICE CHAT (HOST = BLUE)
 // =========================================================
 let pc = null;
 let localStream = null;
 let isMicOn = false;
 let makingOffer = false;
 let ignoreOffer = false;
-const isPolite = (myTeam !== 'RED');
+const isPolite = (myTeam !== 'BLUE');
 const pendingIceCandidates = [];
 
 const MIC_ON_SVG = `<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21h2v-3.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>`;
@@ -713,7 +785,7 @@ async function triggerIceRestart() {
     try {
         setVoiceBadge('🔄 SYNC');
         if (pc.restartIce) pc.restartIce();
-        if (myTeam === 'RED') {
+        if (myTeam === 'BLUE') {
             makingOffer = true;
             const offer = await pc.createOffer({ iceRestart: true });
             await pc.setLocalDescription(offer);
@@ -737,7 +809,7 @@ window.addEventListener('online', () => {
 async function initPerfectVoiceChat() {
     setVoiceBadge(`${turnList.length}P`);
 
-    if (myTeam === 'RED') {
+    if (myTeam === 'BLUE') {
         await set(sigRef, null);
     }
 
@@ -825,7 +897,7 @@ async function initPerfectVoiceChat() {
 
     await set(myReadyRef, true);
     onValue(oppReadyRef, (snap) => {
-        if (snap.val() && myTeam === 'RED' && pc.getTransceivers().length === 0) {
+        if (snap.val() && myTeam === 'BLUE' && pc.getTransceivers().length === 0) {
             pc.addTransceiver('audio', { direction: 'sendrecv' });
         }
     });

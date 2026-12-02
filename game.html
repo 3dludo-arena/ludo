@@ -29,7 +29,7 @@
         #ui-bar {
             position: absolute;
             z-index: 20;
-            background: rgba(15, 23, 42, 0.92);
+            background: rgba(15, 23, 42, 0.94);
             padding: 10px 14px;
             border-radius: 16px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.65);
@@ -39,14 +39,14 @@
             display: flex;
             flex-direction: column;
             gap: 5px;
-            width: 165px;
+            width: 170px;
             transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        .pos-red { top: 18px !important; left: 16px; border-color: rgba(239, 68, 68, 0.6) !important; }
+        .pos-red { top: 74px !important; left: 16px; border-color: rgba(239, 68, 68, 0.6) !important; }
         .pos-green { top: 18px !important; right: 16px; border-color: rgba(34, 197, 94, 0.6) !important; }
-        .pos-yellow { bottom: 65px !important; right: 16px; border-color: rgba(234, 179, 8, 0.6) !important; }
-        .pos-blue { bottom: 65px !important; left: 16px; border-color: rgba(59, 130, 246, 0.6) !important; }
+        .pos-yellow { bottom: 68px !important; right: 16px; border-color: rgba(234, 179, 8, 0.6) !important; }
+        .pos-blue { bottom: 68px !important; left: 16px; border-color: rgba(59, 130, 246, 0.75) !important; }
 
         .turn-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8; font-weight: 700; }
         .turn-row { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
@@ -55,10 +55,10 @@
 
         #roll-btn {
             margin-top: 2px;
-            padding: 8px 12px;
-            font-size: 13px;
+            padding: 10px 12px;
+            font-size: 13.5px;
             font-weight: 800;
-            background: #ef4444;
+            background: #3b82f6;
             color: white;
             border: none;
             border-radius: 10px;
@@ -70,17 +70,18 @@
         #roll-btn:disabled { background: #475569; cursor: not-allowed; box-shadow: none; transform: none; }
         #dice-result { font-size: 12px; color: #cbd5e1; font-weight: bold; }
 
+        /* Top Left Home Button so it never overlaps Blue Roll Box */
         #exit-home-btn {
             position: fixed;
-            bottom: 66px;
+            top: 18px;
             left: 16px;
             z-index: 100000;
             width: 46px;
             height: 46px;
             border-radius: 50%;
             background: rgba(15, 23, 42, 0.95);
-            border: 2px solid rgba(255, 255, 255, 0.22);
-            color: #ffffff;
+            border: 2px solid rgba(59, 130, 246, 0.6);
+            color: #3b82f6;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -91,6 +92,51 @@
         }
         #exit-home-btn:hover { transform: scale(1.08); }
         #exit-home-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+        /* Quick Reaction Emojis Bar (Bottom Right) */
+        #emoji-bar {
+            position: fixed;
+            bottom: 68px;
+            right: 16px;
+            z-index: 25;
+            display: flex;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.88);
+            padding: 6px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.16);
+            backdrop-filter: blur(8px);
+        }
+        .emoji-btn {
+            background: rgba(255,255,255,0.08);
+            border: none;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease;
+        }
+        .emoji-btn:active { transform: scale(1.25); }
+
+        .floating-emoji {
+            position: fixed;
+            bottom: 125px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 54px;
+            z-index: 99999;
+            pointer-events: none;
+            animation: floatUpEmoji 1.3s ease-out forwards;
+        }
+        @keyframes floatUpEmoji {
+            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
+            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -95px) scale(0.95); }
+        }
 
         #fireworks-canvas {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -151,21 +197,29 @@
     </svg>
 </button>
 
-<div id="ui-bar" class="pos-red">
+<div id="ui-bar" class="pos-blue">
     <div class="turn-title">Current Turn</div>
     <div class="turn-row">
-        <span class="dot" id="turn-dot" style="background: #ef4444;"></span>
-        <span id="turn-txt">RED</span>
+        <span class="dot" id="turn-dot" style="background: #3b82f6;"></span>
+        <span id="turn-txt">BLUE</span>
     </div>
     <div id="dice-result">Dice: -</div>
     <button id="roll-btn">ROLL DICE</button>
     <div id="msg">Click button ya 3D Dice par tap karo!</div>
 </div>
 
+<!-- Quick Reaction Emojis -->
+<div id="emoji-bar">
+    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('😂')">😂</button>
+    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('🔥')">🔥</button>
+    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('😭')">😭</button>
+    <button type="button" class="emoji-btn" onclick="sendReactionEmoji('👏')">👏</button>
+</div>
+
 <canvas id="fireworks-canvas"></canvas>
 
 <div id="winner-banner">
-    <div id="winner-title">🏆 RED WINS! 🏆</div>
+    <div id="winner-title">🏆 BLUE WINS! 🏆</div>
     <div id="winner-sub">Champion of 3D Ludo Arena!</div>
 
     <div class="end-btn-group">
@@ -177,6 +231,15 @@
 <script>
 const MATCH_STATE_KEY = "ludo_active_match_state_v4";
 const PROFILE_KEY = "ludo_user_profile_v4";
+
+function sendReactionEmoji(emoji) {
+    playSound(clickAudio);
+    const el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.innerText = emoji;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1350);
+}
 
 // --- CLEAN ENGLISH OFFLINE / NO-INTERNET POPUP ---
 function showGameOfflinePopup() {
@@ -258,11 +321,17 @@ const urlParams = new URLSearchParams(window.location.search);
 const selectedMode = urlParams.get('mode') || '4';
 
 let isAIMode = (selectedMode === 'ai');
-let turnList = ["RED", "YELLOW"];
 
-if (selectedMode === '3') turnList = ["RED", "GREEN", "YELLOW"];
-else if (selectedMode === '4') turnList = ["RED", "GREEN", "YELLOW", "BLUE"];
-else if (selectedMode === 'ai' || selectedMode === '2') turnList = ["RED", "YELLOW"];
+if (isAIMode) {
+    const eb = document.getElementById('emoji-bar');
+    if (eb) eb.style.display = 'none';
+}
+// Human always starts at bottom-left BLUE; Bot gets opposite top-right GREEN
+let turnList = ["BLUE", "GREEN"];
+
+if (selectedMode === '3') turnList = ["BLUE", "RED", "GREEN"];
+else if (selectedMode === '4') turnList = ["BLUE", "RED", "GREEN", "YELLOW"];
+else if (selectedMode === 'ai' || selectedMode === '2') turnList = ["BLUE", "GREEN"];
 
 const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
 
@@ -646,10 +715,10 @@ function triggerWinnerCelebration(winnerTeam) {
     banner.style.borderColor = winnerColorHex;
     banner.style.boxShadow = `0 0 50px rgba(0,0,0,0.9), 0 0 30px ${winnerColorHex}66`;
 
-    if (winnerTeam === "RED") {
+    if (winnerTeam === "BLUE") {
         try {
             let saved = localStorage.getItem(PROFILE_KEY);
-            let profileData = saved ? JSON.parse(saved) : { name: "Player", coins: 150, level: 1, xp: 45 };
+            let profileData = saved ? JSON.parse(saved) : { name: "User", coins: 150, level: 1, xp: 45 };
 
             profileData.coins = Number(profileData.coins || 0) + 150;
             
@@ -668,7 +737,7 @@ function triggerWinnerCelebration(winnerTeam) {
             console.error("Coin Reward error:", e);
         }
     } else {
-        const isBotWinner = (isAIMode && winnerTeam === "YELLOW");
+        const isBotWinner = (isAIMode && winnerTeam === "GREEN");
         subTextHtml = isBotWinner 
             ? `Better luck next time!<br><span style="color:#ef4444; font-size:15px; font-weight:700;">Computer (Bot) won the match.</span>`
             : `<span style="color:${winnerColorHex}; font-size:16px; font-weight:700;">${winnerTeam} finished first!</span><br>Good game!`;
@@ -998,7 +1067,7 @@ const ludoDice = new LudoDice(scene, (val) => {
     }
 
     const currentTeam = turnList[currentTurn];
-    const isBot = (isAIMode && currentTeam === "YELLOW");
+    const isBot = (isAIMode && currentTeam === "GREEN");
     const playerTokens = allPawns.filter(p => p.team === currentTeam);
     const validPawns = playerTokens.filter(p => canPawnMove(p, rolledNumber));
 
@@ -1025,7 +1094,7 @@ const ludoDice = new LudoDice(scene, (val) => {
 });
 
 function updateTurnDisplay(team, isBonus) {
-    const isBot = (isAIMode && team === "YELLOW");
+    const isBot = (isAIMode && team === "GREEN");
     const teamHexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
 
     uiBar.className = '';
@@ -1038,7 +1107,7 @@ function updateTurnDisplay(team, isBonus) {
     exitHomeBtn.style.color = teamHexStr;
     exitHomeBtn.style.boxShadow = `0 8px 24px ${teamHexStr}44`;
 
-    turnTxt.innerText = isBot ? "BOT (YELLOW)" : team;
+    turnTxt.innerText = isBot ? "BOT (GREEN)" : team;
     turnDot.style.background = teamHexStr;
     rollBtn.style.background = teamHexStr;
 
@@ -1046,8 +1115,8 @@ function updateTurnDisplay(team, isBonus) {
         rollBtn.disabled = true;
         msgEl.innerText = isBonus ? "🤖 Bot got Bonus Roll!" : "🤖 Bot rolling dice...";
         setTimeout(() => {
-            if (turnList[currentTurn] === "YELLOW" && !ludoDice.isRolling) {
-                ludoDice.roll("YELLOW");
+            if (turnList[currentTurn] === "GREEN" && !ludoDice.isRolling) {
+                ludoDice.roll("GREEN");
             }
         }, 550);
     } else {
@@ -1065,7 +1134,7 @@ function canPawnMove(pawn, roll) {
 function triggerRoll() {
     playSound(clickAudio);
     const currentTeam = turnList[currentTurn];
-    if (isAIMode && currentTeam === "YELLOW") return;
+    if (isAIMode && currentTeam === "GREEN") return;
     if (ludoDice.isRolling || canPickToken || isTokenMoving) return;
 
     rollBtn.disabled = true;
@@ -1082,7 +1151,7 @@ const mouse = new THREE.Vector2();
 window.addEventListener('pointerdown', (e) => {
     if (!canPickToken || isTokenMoving) return;
     const currentTeam = turnList[currentTurn];
-    if (isAIMode && currentTeam === "YELLOW") return;
+    if (isAIMode && currentTeam === "GREEN") return;
 
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
