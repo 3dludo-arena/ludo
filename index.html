@@ -249,12 +249,12 @@
             position: relative;
             width: 100%;
             max-width: 420px;
-            height: 215px;
+            height: 195px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            margin: 4px 0;
+            margin: 2px 0;
         }
 
         #logo-3d-canvas {
@@ -278,19 +278,55 @@
             max-width: 440px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 4px;
+        }
+
+        /* 24-HOUR DAILY REWARD STATUS BAR */
+        #daily-status-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            border: 1.5px solid #facc15;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(245, 158, 11, 0.12));
+            color: #fef08a;
+            font-size: 13px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            transition: all 0.2s ease;
+        }
+        #daily-status-btn.locked {
+            border-color: rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.88);
+            color: #94a3b8;
+            cursor: default;
+        }
+        #daily-timer-pill {
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.45);
+            color: #facc15;
+        }
+        #daily-status-btn.locked #daily-timer-pill {
+            color: #38bdf8;
         }
 
         .mode-card {
             background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-            padding: 14px 16px;
+            padding: 13px 15px;
             border-radius: 20px;
             border: 1.5px solid rgba(255, 255, 255, 0.14);
             box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
             position: relative;
         }
 
@@ -370,6 +406,35 @@
         }
 
         .modal-title { font-size: 19px; font-weight: 900; color: #f8fafc; }
+
+        /* TOKEN COLOR PICKER GRID */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 4px 0;
+        }
+        .color-choice-btn {
+            padding: 14px 10px;
+            border-radius: 14px;
+            border: 2px solid rgba(255,255,255,0.22);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+            transition: transform 0.12s ease;
+        }
+        .color-choice-btn:active { transform: scale(0.95); }
+        .pawn-dot {
+            width: 24px; height: 24px; border-radius: 50%;
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
 
         .avatar-picker { display: flex; justify-content: center; gap: 8px; }
         .avatar-choice {
@@ -463,7 +528,7 @@
             </div>
             <div class="currency-capsule" title="Coins">
                 <span class="coin-icon">C</span>
-                <span id="ui-coins">500</span>
+                <span id="ui-coins">200</span>
             </div>
             <button type="button" class="btn-free-reward" onclick="startWatchingAd()" title="Watch video for free coins">
                 <span>+ Free</span>
@@ -477,15 +542,20 @@
         <div id="logo-fallback-title">👑 3D LUDO ARENA</div>
     </div>
 
-    <!-- MODES -->
+    <!-- MODES & 24H DAILY REWARD BAR -->
     <div class="boxes-container">
+        <button type="button" id="daily-status-btn" onclick="openDailyRewardIfReady()">
+            <span id="daily-status-label">🎁 Daily Reward Ready!</span>
+            <span id="daily-timer-pill">CLAIM +50 🪙</span>
+        </button>
+
         <div class="mode-card">
             <div class="card-header-label">🎮 Offline Modes</div>
             <button type="button" class="main-btn btn-friends" onclick="startPaidGame('home.html')">
                 <span>👥 Play With Friends</span>
                 <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
             </button>
-            <button type="button" class="main-btn btn-vs-bot" onclick="startPaidGame('game.html?mode=ai')">
+            <button type="button" class="main-btn btn-vs-bot" onclick="openBotColorPicker()">
                 <span>🤖 VS Computer</span>
                 <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
             </button>
@@ -504,6 +574,34 @@
                     <span class="tag">4-Digit Code</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- VS COMPUTER TOKEN COLOR PICKER POPUP -->
+    <div id="bot-color-modal" class="modal-overlay">
+        <div class="modal-card" style="border-color: #a855f7;">
+            <div style="font-size:32px;">🤖</div>
+            <div class="modal-title">Choose Your Token Color</div>
+            <p style="font-size:12px; color:#94a3b8;">Jo color chunoge woh neeche aapke haath ke paas aayega (Entry: 50 Coins)</p>
+            <div class="color-grid">
+                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);" onclick="startBotWithColor('BLUE')">
+                    <span class="pawn-dot" style="background:#3b82f6;"></span>
+                    <span>BLUE</span>
+                </button>
+                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #dc2626, #b91c1c);" onclick="startBotWithColor('RED')">
+                    <span class="pawn-dot" style="background:#ef4444;"></span>
+                    <span>RED</span>
+                </button>
+                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #16a34a, #15803d);" onclick="startBotWithColor('GREEN')">
+                    <span class="pawn-dot" style="background:#22c55e;"></span>
+                    <span>GREEN</span>
+                </button>
+                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #ca8a04, #a16207);" onclick="startBotWithColor('YELLOW')">
+                    <span class="pawn-dot" style="background:#eab308;"></span>
+                    <span>YELLOW</span>
+                </button>
+            </div>
+            <button type="button" class="btn-modal-close" style="width:100%;" onclick="closeBotColorPicker()">CANCEL</button>
         </div>
     </div>
 
@@ -553,7 +651,7 @@
         <div class="daily-box">
             <div style="font-size:42px; margin-bottom:6px;">🎁</div>
             <h2 style="font-size:22px; font-weight:900; color:#facc15; margin-bottom:6px;">Daily Reward!</h2>
-            <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">Har roz game open karne par pao muft coins!</p>
+            <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">Har 24 ghante me game open karne par pao muft coins!</p>
             <div style="background:rgba(0,0,0,0.4); padding:10px; border-radius:14px; border:1px solid #facc15; display:inline-flex; align-items:center; gap:8px; margin-bottom:18px;">
                 <span class="coin-icon" style="width:22px; height:22px; font-size:12px;">C</span>
                 <span style="font-size:20px; font-weight:900; color:#facc15;">+50 Coins</span>
@@ -593,9 +691,27 @@ function hideAllSplashes() {
         if (brandSplash) brandSplash.classList.add('hide');
     }, 2400);
 
-    // Emergency guarantee: Never block main UI beyond 2.8s
     setTimeout(hideAllSplashes, 2800);
 })();
+
+// --- VS COMPUTER COLOR PICKER ---
+function openBotColorPicker() {
+    const data = getProfile();
+    if (Number(data.coins || 0) < 50) {
+        alert("⚠️ Kam se kam 50 coins hone chahiye match lagane ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
+        return;
+    }
+    document.getElementById('bot-color-modal').style.display = 'flex';
+}
+
+function closeBotColorPicker() {
+    document.getElementById('bot-color-modal').style.display = 'none';
+}
+
+function startBotWithColor(chosenTeam) {
+    closeBotColorPicker();
+    startPaidGame(`game.html?mode=ai&team=${chosenTeam}`);
+}
 
 // --- JOIN CODE POPUP HANDLERS ---
 function openJoinCodeModal() {
@@ -635,7 +751,7 @@ document.addEventListener('pointerdown', (e) => {
     if (target) playClickSound();
 });
 
-// 1. THREE.JS 3D LOGO (WITH OFFLINE / WEBGL FALLBACK)
+// 1. THREE.JS 3D LOGO
 (function init3DLogo() {
     const canvas = document.getElementById('logo-3d-canvas');
     const fallbackTitle = document.getElementById('logo-fallback-title');
@@ -650,7 +766,7 @@ document.addEventListener('pointerdown', (e) => {
     try {
         const scene = new THREE.Scene();
         const w = container.clientWidth || 340;
-        const h = container.clientHeight || 215;
+        const h = container.clientHeight || 195;
         const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
         camera.position.set(0, 4.3, 7.8);
         camera.lookAt(0, 0.25, 0);
@@ -774,15 +890,15 @@ document.addEventListener('pointerdown', (e) => {
     }
 })();
 
-// 2. PROFILE STORAGE & ECONOMY
+// 2. PROFILE STORAGE & ECONOMY (NEW PLAYER = 200 COINS)
 const PROFILE_KEY = "ludo_user_profile_v4";
 const DEFAULT_PROFILE = {
-    name: "player",
+    name: "User",
     avatar: "🧑‍🎤",
     level: 1,
     xp: 45,
     gems: 150,
-    coins: 500,
+    coins: 200,
     lastDailyClaimTimestamp: 0
 };
 
@@ -803,8 +919,8 @@ function getProfile() {
 
 function loadProfile() {
     const data = getProfile();
-    if (!data.coins || Number(data.coins) < 50) {
-        data.coins = 500;
+    if (data.coins === undefined || data.coins === null || isNaN(Number(data.coins))) {
+        data.coins = 200;
         try { localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); } catch (e) {}
     }
 
@@ -819,11 +935,11 @@ function loadProfile() {
 
 function startPaidGame(redirectUrl) {
     const data = getProfile();
-    if (data.coins < 50) {
+    if (Number(data.coins || 0) < 50) {
         alert("⚠️ Kam se kam 50 coins hone chahiye match lagane ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
         return;
     }
-    data.coins -= 50;
+    data.coins = Number(data.coins) - 50;
     try {
         localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
         Object.keys(localStorage).forEach(key => {
@@ -841,29 +957,84 @@ function startPaidGame(redirectUrl) {
     setTimeout(() => { window.location.href = redirectUrl; }, 120);
 }
 
+// --- 24-HOUR DAILY REWARD COUNTDOWN & POPUP GUARD ---
 const CLAIM_INTERVAL_MS = 24 * 60 * 60 * 1000;
+let dailyTimerInterval = null;
+
+function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    return `${hrs}:${mins}:${secs}`;
+}
+
+function updateDailyRewardUI() {
+    const data = getProfile();
+    const lastClaim = Number(data.lastDailyClaimTimestamp || 0);
+    const elapsed = Date.now() - lastClaim;
+    const remaining = CLAIM_INTERVAL_MS - elapsed;
+
+    const btn = document.getElementById('daily-status-btn');
+    const label = document.getElementById('daily-status-label');
+    const pill = document.getElementById('daily-timer-pill');
+    if (!btn || !label || !pill) return;
+
+    if (!lastClaim || remaining <= 0) {
+        btn.classList.remove('locked');
+        label.innerText = "🎁 Daily Reward Ready!";
+        pill.innerText = "CLAIM +50 🪙";
+    } else {
+        btn.classList.add('locked');
+        label.innerText = "⏳ Next Daily Reward In";
+        pill.innerText = formatCountdown(remaining);
+    }
+}
+
+function openDailyRewardIfReady() {
+    const data = getProfile();
+    const lastClaim = Number(data.lastDailyClaimTimestamp || 0);
+    const remaining = CLAIM_INTERVAL_MS - (Date.now() - lastClaim);
+
+    if (!lastClaim || remaining <= 0) {
+        const modal = document.getElementById('daily-modal');
+        if (modal) modal.style.display = 'flex';
+    }
+}
 
 function checkDailyLoginBonus() {
+    updateDailyRewardUI();
+    if (dailyTimerInterval) clearInterval(dailyTimerInterval);
+    dailyTimerInterval = setInterval(updateDailyRewardUI, 1000);
+
     const data = getProfile();
     const lastClaim = Number(data.lastDailyClaimTimestamp || 0);
     if (!lastClaim || (Date.now() - lastClaim) >= CLAIM_INTERVAL_MS) {
         setTimeout(() => {
-            const modal = document.getElementById('daily-modal');
-            if (modal) modal.style.display = 'flex';
-        }, 3200);
+            openDailyRewardIfReady();
+        }, 3000);
     }
 }
 
 function claimDailyReward() {
-    try { niceAudio.play().catch(()=>{}); } catch(e){}
     const data = getProfile();
+    const lastClaim = Number(data.lastDailyClaimTimestamp || 0);
+    if (lastClaim && (Date.now() - lastClaim) < CLAIM_INTERVAL_MS) {
+        const modal = document.getElementById('daily-modal');
+        if (modal) modal.style.display = 'none';
+        return;
+    }
+
+    try { niceAudio.play().catch(()=>{}); } catch(e){}
     data.coins = Number(data.coins || 0) + 50;
     data.lastDailyClaimTimestamp = Date.now();
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); } catch (e) {}
     loadProfile();
+    updateDailyRewardUI();
+
     const modal = document.getElementById('daily-modal');
     if (modal) modal.style.display = 'none';
-    alert("🎉 Daily Login Reward Claimed! +50 Coins credited!");
+    alert("🎉 Daily Reward Claimed! +50 Coins added. Next reward in 24 hours!");
 }
 
 // 3. GOOGLE ADMOB REWARDED AD CONTROLLER (+100 FREE COINS)

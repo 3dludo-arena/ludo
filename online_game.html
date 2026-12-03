@@ -42,28 +42,70 @@
             pointer-events: auto;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
         }
 
         .room-tag {
             background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.5);
-            color: #38bdf8; font-size: 10px; font-weight: 800; padding: 6px 8px; border-radius: 10px;
+            color: #38bdf8; font-size: 10px; font-weight: 800; padding: 6px 9px; border-radius: 12px;
             white-space: nowrap;
         }
 
+        /* UPGRADED ANIMATED MIC PILL BUTTON */
         #mic-btn {
-            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-            border: 2px solid #22c55e; background: rgba(16, 185, 129, 0.22);
-            color: #4ade80; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+            height: 38px;
+            padding: 0 11px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            border: 2px solid #22c55e;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.25));
+            color: #4ade80;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+            animation: micLivePulse 1.6s infinite ease-in-out;
             transition: all 0.2s ease;
         }
         #mic-btn.muted {
-            border-color: #ef4444; background: rgba(239, 68, 68, 0.2);
-            color: #f87171; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            width: 38px;
+            padding: 0;
+            border-radius: 50%;
+            border-color: rgba(239, 68, 68, 0.75);
+            background: rgba(15, 23, 42, 0.94);
+            color: #f87171;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+            animation: none;
         }
-        #mic-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        #mic-btn svg { width: 17px; height: 17px; fill: currentColor; flex-shrink: 0; }
+
+        .mic-waves {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            height: 14px;
+        }
+        #mic-btn.muted .mic-waves { display: none; }
+        .mic-waves span {
+            width: 2.5px;
+            height: 6px;
+            background: #4ade80;
+            border-radius: 2px;
+            animation: waveBounce 0.75s infinite ease-in-out;
+        }
+        .mic-waves span:nth-child(2) { animation-delay: 0.15s; height: 12px; }
+        .mic-waves span:nth-child(3) { animation-delay: 0.3s; height: 8px; }
+
+        @keyframes waveBounce {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.3); }
+        }
+        @keyframes micLivePulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(34, 197, 94, 0.45); }
+            50% { box-shadow: 0 0 22px rgba(74, 222, 128, 0.85); }
+        }
 
         /* Single Emoji Trigger Button + Collapsible Popup */
         #emoji-wrapper {
@@ -313,10 +355,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
 
 const TEAM_CAMERA_ANGLES = {
-    BLUE:   0,
-    RED:    Math.PI / 2,
-    GREEN:  Math.PI,
-    YELLOW: -Math.PI / 2
+    BLUE:   0,                 // BLUE (-4.4, +4.4) -> Bottom-Left
+    RED:    -Math.PI / 2,      // RED (-4.4, -4.4) -> Bottom-Left
+    GREEN:  Math.PI,           // GREEN (+4.4, -4.4) -> Bottom-Left
+    YELLOW: Math.PI / 2        // YELLOW (+4.4, +4.4) -> Bottom-Left
 };
 
 function fitBoardCamera() {
@@ -935,18 +977,22 @@ window.exitOnlineMatch = function() {
 };
 
 // =========================================================
-// GLOBAL LIVE VOICE CHAT (HOST = BLUE)
+// HD CRYSTAL-CLEAR VOICE CHAT (48kHz OPUS + GAIN BOOST + ANIMATED MIC)
 // =========================================================
 let pc = null;
 let localStream = null;
 let isMicOn = false;
 let makingOffer = false;
 let ignoreOffer = false;
+let voiceAudioCtx = null;
 const isPolite = (myTeam !== 'BLUE');
 const pendingIceCandidates = [];
 
-const MIC_ON_SVG = `<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21h2v-3.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>`;
-const MIC_OFF_SVG = `<svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>`;
+const MIC_ON_HTML = `
+    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21h2v-3.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+    <span class="mic-waves"><span></span><span></span><span></span></span>
+`;
+const MIC_OFF_HTML = `<svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>`;
 
 const rtcConfig = {
     iceServers: [
@@ -979,6 +1025,14 @@ function setVoiceBadge(statusText) {
     if (badge) badge.innerText = `${roomCode} • ${statusText}`;
 }
 
+function tuneOpusSdp(sdp) {
+    if (!sdp) return sdp;
+    return sdp.replace(
+        /(a=fmtp:111 [^\r\n]+)/g,
+        '$1;stereo=0;sprop-stereo=0;maxaveragebitrate=48000;useinbandfec=1;usedtx=0'
+    );
+}
+
 function attachRemoteStream(stream) {
     const remoteAudio = document.getElementById('remote-audio');
     if (!remoteAudio) return;
@@ -986,10 +1040,35 @@ function attachRemoteStream(stream) {
 
     remoteAudio.srcObject = stream;
     remoteAudio.muted = false;
-    remoteAudio.volume = 0.85;
+    remoteAudio.volume = 1.0;
+
+    // Web Audio API Clarity Booster + Compressor so low voices sound crisp and loud
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+            if (!voiceAudioCtx) voiceAudioCtx = new AudioCtx();
+            if (voiceAudioCtx.state === 'suspended') voiceAudioCtx.resume().catch(() => {});
+            const source = voiceAudioCtx.createMediaStreamSource(stream);
+            const compressor = voiceAudioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -24;
+            compressor.knee.value = 20;
+            compressor.ratio.value = 4;
+            compressor.attack.value = 0.005;
+            compressor.release.value = 0.15;
+
+            const gainNode = voiceAudioCtx.createGain();
+            gainNode.gain.value = 1.35;
+
+            source.connect(compressor);
+            compressor.connect(gainNode);
+            gainNode.connect(voiceAudioCtx.destination);
+            remoteAudio.muted = true; // Avoid double playback while routing through boosted AudioContext
+        }
+    } catch (e) {}
 
     remoteAudio.play().catch(() => {
         const unlock = () => {
+            if (voiceAudioCtx && voiceAudioCtx.state === 'suspended') voiceAudioCtx.resume().catch(() => {});
             remoteAudio.play().catch(() => {});
             window.removeEventListener('pointerdown', unlock);
         };
@@ -1012,6 +1091,7 @@ async function triggerIceRestart() {
         if (myTeam === 'BLUE') {
             makingOffer = true;
             const offer = await pc.createOffer({ iceRestart: true });
+            offer.sdp = tuneOpusSdp(offer.sdp);
             await pc.setLocalDescription(offer);
             await set(descRef, {
                 from: myTeam,
@@ -1040,15 +1120,18 @@ async function initPerfectVoiceChat() {
     pc = new RTCPeerConnection(rtcConfig);
 
     pc.ontrack = (event) => {
+        if (event.receiver && 'playoutDelayHint' in event.receiver) {
+            event.receiver.playoutDelayHint = 0.06;
+        }
         const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
         attachRemoteStream(stream);
-        setVoiceBadge('🔊 LIVE');
+        setVoiceBadge('🔊 HD LIVE');
     };
 
     pc.oniceconnectionstatechange = () => {
         const st = pc.iceConnectionState;
         if (st === 'connected' || st === 'completed') {
-            setVoiceBadge('🔊 LIVE');
+            setVoiceBadge('🔊 HD LIVE');
         } else if (st === 'checking') {
             setVoiceBadge('🔄 SYNC');
         } else if (st === 'disconnected' || st === 'failed') {
@@ -1064,7 +1147,9 @@ async function initPerfectVoiceChat() {
     pc.onnegotiationneeded = async () => {
         try {
             makingOffer = true;
-            await pc.setLocalDescription();
+            const offer = await pc.createOffer();
+            offer.sdp = tuneOpusSdp(offer.sdp);
+            await pc.setLocalDescription(offer);
             await set(descRef, {
                 from: myTeam,
                 description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
@@ -1097,7 +1182,9 @@ async function initPerfectVoiceChat() {
             });
 
             if (description.type === 'offer') {
-                await pc.setLocalDescription();
+                const answer = await pc.createAnswer();
+                answer.sdp = tuneOpusSdp(answer.sdp);
+                await pc.setLocalDescription(answer);
                 await set(descRef, {
                     from: myTeam,
                     description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
@@ -1132,7 +1219,10 @@ window.toggleVoiceChat = async function() {
     const micBtn = document.getElementById('mic-btn');
     const remoteAudio = document.getElementById('remote-audio');
 
-    if (remoteAudio) {
+    if (voiceAudioCtx && voiceAudioCtx.state === 'suspended') {
+        voiceAudioCtx.resume().catch(() => {});
+    }
+    if (remoteAudio && !voiceAudioCtx) {
         remoteAudio.muted = false;
         remoteAudio.volume = 1.0;
         remoteAudio.play().catch(() => {});
@@ -1141,7 +1231,13 @@ window.toggleVoiceChat = async function() {
     try {
         if (!localStream) {
             localStream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                audio: {
+                    sampleRate: 48000,
+                    channelCount: 1,
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
             });
             const audioTrack = localStream.getAudioTracks()[0];
 
@@ -1159,12 +1255,12 @@ window.toggleVoiceChat = async function() {
 
             isMicOn = true;
             micBtn.classList.remove('muted');
-            micBtn.innerHTML = MIC_ON_SVG;
+            micBtn.innerHTML = MIC_ON_HTML;
         } else {
             isMicOn = !isMicOn;
             localStream.getAudioTracks().forEach(t => t.enabled = isMicOn);
             micBtn.classList.toggle('muted', !isMicOn);
-            micBtn.innerHTML = isMicOn ? MIC_ON_SVG : MIC_OFF_SVG;
+            micBtn.innerHTML = isMicOn ? MIC_ON_HTML : MIC_OFF_HTML;
         }
     } catch (err) {
         alert("Mic Error: " + (err.message || "Permission denied!"));

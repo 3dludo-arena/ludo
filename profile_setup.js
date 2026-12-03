@@ -12,7 +12,7 @@
         try {
             if (localStorage.getItem(ONBOARDING_KEY) === "true") return false;
             const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-            if (savedProfile && savedProfile.name && savedProfile.name.trim() !== "") {
+            if (savedProfile && savedProfile.name && savedProfile.name.trim() !== "" && savedProfile.name !== "player" && savedProfile.name !== "User") {
                 localStorage.setItem(ONBOARDING_KEY, "true");
                 return false;
             }
@@ -44,7 +44,7 @@
             <div style="background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border: 2px solid #38bdf8; border-radius: 24px; padding: 26px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 45px rgba(56, 189, 248, 0.35); color: #fff;">
                 <div style="font-size: 42px; margin-bottom: 8px;">👑</div>
                 <h2 style="font-size: 20px; font-weight: 900; color: #f8fafc; margin-bottom: 4px;">Welcome to 3D Ludo!</h2>
-                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 18px;">Khelne se pehle apna profile name set karein:</p>
+                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 18px;">Khelne se pehle apna profile name set karein (Welcome Bonus: 200 Coins):</p>
                 
                 <div style="text-align: left; margin-bottom: 14px;">
                     <label style="font-size: 11px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px;">Choose Avatar</label>
@@ -94,19 +94,15 @@
                 return;
             }
 
-            let existing = {};
-            try {
-                existing = JSON.parse(localStorage.getItem(PROFILE_KEY)) || {};
-            } catch(e) {}
-
+            const startingCoins = 200;
             const updatedProfile = {
                 name: chosenName,
                 avatar: tempAvatar,
-                level: existing.level || 1,
-                xp: existing.xp || 45,
-                gems: existing.gems || 150,
-                coins: existing.coins || 500,
-                lastDailyClaimTimestamp: existing.lastDailyClaimTimestamp || 0
+                level: 1,
+                xp: 45,
+                gems: 150,
+                coins: startingCoins,
+                lastDailyClaimTimestamp: 0
             };
 
             localStorage.setItem(PROFILE_KEY, JSON.stringify(updatedProfile));
@@ -114,8 +110,10 @@
 
             const uiName = document.getElementById('ui-name');
             const uiAvatar = document.getElementById('ui-avatar');
+            const uiCoins = document.getElementById('ui-coins');
             if (uiName) uiName.innerText = chosenName;
             if (uiAvatar) uiAvatar.innerText = tempAvatar;
+            if (uiCoins) uiCoins.innerText = startingCoins.toLocaleString();
 
             modalDiv.remove();
         });
