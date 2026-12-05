@@ -127,7 +127,7 @@
 
         /* COMPACT TURN & DICE UI BOX */
         #ui-bar {
-            position: absolute;
+            position: fixed;
             z-index: 20;
             background: rgba(15, 23, 42, 0.94);
             padding: 7px 10px;
@@ -140,13 +140,13 @@
             flex-direction: column;
             gap: 4px;
             width: 146px;
-            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: all 0.3s ease;
         }
 
-        .pos-red { top: 68px !important; left: 12px; border-color: rgba(239, 68, 68, 0.65) !important; }
-        .pos-green { top: 68px !important; right: 12px; border-color: rgba(34, 197, 94, 0.65) !important; }
-        .pos-yellow { bottom: 78px !important; right: 12px; border-color: rgba(234, 179, 8, 0.65) !important; }
-        .pos-blue { bottom: 78px !important; left: 12px; border-color: rgba(59, 130, 246, 0.75) !important; }
+        .pos-red { top: 68px !important; bottom: auto !important; left: 12px !important; right: auto !important; border-color: rgba(239, 68, 68, 0.65) !important; }
+        .pos-green { top: 68px !important; bottom: auto !important; right: 12px !important; left: auto !important; border-color: rgba(34, 197, 94, 0.65) !important; }
+        .pos-yellow { bottom: 78px !important; top: auto !important; right: 12px !important; left: auto !important; border-color: rgba(234, 179, 8, 0.65) !important; }
+        .pos-blue { bottom: 78px !important; top: auto !important; left: 12px !important; right: auto !important; border-color: rgba(59, 130, 246, 0.75) !important; }
 
         .turn-row { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
         .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
@@ -1397,7 +1397,6 @@ const ludoDice = new LudoDice(scene, (val) => {
         setTimeout(() => passTurn(false), 300);
     } else {
         if (isBot) {
-            msgEl.innerText = `🤖 ${playerDisplayNames[currentTeam]} rolled ${rolledNumber}!`;
             setTimeout(() => {
                 const bestPawn = pickBestBotMove(validPawns, rolledNumber);
                 handleMove(bestPawn);
@@ -1418,46 +1417,48 @@ function updateTurnDisplay(team, isBonus) {
     const isBot = isTeamBot(team);
     const teamHexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
 
-    uiBar.className = '';
-    uiBar.style.borderColor = '';
-    if (isAIMode) {
-        if (team === humanTeam) {
-            uiBar.classList.add('pos-blue'); // Human hamesha niche-baayein (Bottom-Left)
-        } else {
-            const botOrder = turnList.filter(t => t !== humanTeam);
-            const bIdx = botOrder.indexOf(team);
-            if (bIdx === 0) uiBar.classList.add('pos-green');       // Top-Right
-            else if (bIdx === 1) uiBar.classList.add('pos-red');    // Top-Left
-            else uiBar.classList.add('pos-yellow');                 // Bottom-Right
-        }
-        uiBar.style.borderColor = teamHexStr;
-    } else {
-        if (team === "RED") uiBar.classList.add('pos-red');
-        else if (team === "GREEN") uiBar.classList.add('pos-green');
-        else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
-        else if (team === "BLUE") uiBar.classList.add('pos-blue');
-    }
-
     exitHomeBtn.style.borderColor = teamHexStr;
     exitHomeBtn.style.color = teamHexStr;
     exitHomeBtn.style.boxShadow = `0 8px 24px ${teamHexStr}44`;
 
+    // VS Computer me computer ki bari par box hide rahega aur player ki bari par hamesha bottom-left (pos-blue) par aayega
+    if (isAIMode) {
+        if (isBot) {
+            uiBar.style.display = 'none';
+            rollBtn.disabled = true;
+            setTimeout(() => {
+                if (turnList[currentTurn] === team && !ludoDice.isRolling) {
+                    ludoDice.roll(team);
+                }
+            }, 550);
+            return;
+        }
+
+        uiBar.style.display = 'flex';
+        uiBar.className = 'pos-blue';
+        uiBar.style.borderColor = teamHexStr;
+        turnTxt.innerText = playerDisplayNames[team] || team;
+        turnDot.style.background = teamHexStr;
+        rollBtn.style.background = teamHexStr;
+        rollBtn.disabled = false;
+        msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : "Aapki baari! Roll karo!";
+        return;
+    }
+
+    // Pass & Play (Friends) mode
+    uiBar.style.display = 'flex';
+    uiBar.className = '';
+    uiBar.style.borderColor = '';
+    if (team === "RED") uiBar.classList.add('pos-red');
+    else if (team === "GREEN") uiBar.classList.add('pos-green');
+    else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
+    else if (team === "BLUE") uiBar.classList.add('pos-blue');
+
     turnTxt.innerText = playerDisplayNames[team] || team;
     turnDot.style.background = teamHexStr;
     rollBtn.style.background = teamHexStr;
-
-    if (isBot) {
-        rollBtn.disabled = true;
-        msgEl.innerText = isBonus ? `🤖 Bonus Roll!` : `🤖 Rolling dice...`;
-        setTimeout(() => {
-            if (turnList[currentTurn] === team && !ludoDice.isRolling) {
-                ludoDice.roll(team);
-            }
-        }, 550);
-    } else {
-        rollBtn.disabled = false;
-        msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : "Aapki baari! Roll karo!";
-    }
+    rollBtn.disabled = false;
+    msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : "Aapki baari! Roll karo!";
 }
 
 function canPawnMove(pawn, roll) {
