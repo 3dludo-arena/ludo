@@ -7,7 +7,8 @@ const ADMOB_UNITS = {
 const USE_TEST_ADS = false;
 
 let admobInitialized = false;
-let isBannerShowing = false;
+let isBannerLoaded = false;
+let isBannerRequestInFlight = false;
 let bannerRetryTimer = null;
 let isInterstitialLoaded = false;
 let isRewardedLoaded = false;
@@ -31,12 +32,14 @@ async function initAdMobEngine() {
 
             if (AdMob.addListener) {
                 AdMob.addListener('bannerAdLoaded', () => {
-                    isBannerShowing = true;
+                    isBannerLoaded = true;
+                    isBannerRequestInFlight = false;
                     if (bannerRetryTimer) clearTimeout(bannerRetryTimer);
                 });
                 AdMob.addListener('bannerAdFailedToLoad', () => {
-                    isBannerShowing = false;
-                    scheduleBannerRetry(10000);
+                    isBannerLoaded = false;
+                    isBannerRequestInFlight = false;
+                    scheduleBannerRetry(5000);
                 });
             }
         }
@@ -45,33 +48,39 @@ async function initAdMobEngine() {
         preloadAdMobInterstitial();
         preloadAdMobRewarded();
     } catch (err) {
-        scheduleBannerRetry(10000);
+        isBannerRequestInFlight = false;
+        scheduleBannerRetry(5000);
     }
 }
 
 function scheduleBannerRetry(delayMs) {
     if (bannerRetryTimer) clearTimeout(bannerRetryTimer);
     bannerRetryTimer = setTimeout(() => {
-        if (!document.hidden) showAdMobBottomBanner();
+        if (!document.hidden && !isBannerLoaded) {
+            showAdMobBottomBanner();
+        }
     }, delayMs);
 }
 
 async function showAdMobBottomBanner() {
     const AdMob = getAdMobPlugin();
-    if (!AdMob || isBannerShowing) return;
+    if (!AdMob || isBannerLoaded || isBannerRequestInFlight) return;
 
+    isBannerRequestInFlight = true;
     try {
         await AdMob.showBanner({
             adId: ADMOB_UNITS.bannerId,
-            adSize: 'BANNER',
+            adSize: 'ADAPTIVE_BANNER',
             position: 'BOTTOM_CENTER',
-            margin: 6,
+            margin: 16,
             isTesting: USE_TEST_ADS
         });
-        isBannerShowing = true;
+        // Backup retry if bannerAdLoaded does not fire within 6s
+        scheduleBannerRetry(6000);
     } catch (err) {
-        isBannerShowing = false;
-        scheduleBannerRetry(10000);
+        isBannerLoaded = false;
+        isBannerRequestInFlight = false;
+        scheduleBannerRetry(5000);
     }
 }
 
@@ -132,4 +141,4 @@ window.showAdMobRewarded = async function (onRewardEarned) {
 };
 
 document.addEventListener('deviceready', initAdMobEngine);
-window.addEventListener('load', () => { setTimeout(initAdMobEngine, 900); });
+window.addEventListener('load', () => { setTimeout(initAdMobEngine, 800); });
