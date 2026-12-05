@@ -6,6 +6,7 @@
     <title>3D Ludo Arena - Main Home</title>
     <script src="capacitor.js"></script>
     <script src="profile_setup.js"></script>
+    <script src="match_setup_popup.js"></script>
     <script src="ads.js"></script>
 
     <style>
@@ -408,35 +409,6 @@
 
         .modal-title { font-size: 19px; font-weight: 900; color: #f8fafc; }
 
-        /* TOKEN COLOR PICKER GRID */
-        .color-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 4px 0;
-        }
-        .color-choice-btn {
-            padding: 14px 10px;
-            border-radius: 14px;
-            border: 2px solid rgba(255,255,255,0.22);
-            color: #fff;
-            font-size: 14px;
-            font-weight: 900;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-            transition: transform 0.12s ease;
-        }
-        .color-choice-btn:active { transform: scale(0.95); }
-        .pawn-dot {
-            width: 24px; height: 24px; border-radius: 50%;
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-        }
-
         .avatar-picker { display: flex; justify-content: center; gap: 8px; }
         .avatar-choice {
             font-size: 26px; width: 46px; height: 46px;
@@ -590,34 +562,6 @@
         </div>
     </div>
 
-    <!-- VS COMPUTER TOKEN COLOR PICKER POPUP -->
-    <div id="bot-color-modal" class="modal-overlay">
-        <div class="modal-card" style="border-color: #a855f7;">
-            <div style="font-size:32px;">🤖</div>
-            <div class="modal-title">Choose Your Token Color</div>
-            <p style="font-size:12px; color:#94a3b8;">Jo color chunoge woh neeche aapke haath ke paas aayega (Entry: 50 Coins)</p>
-            <div class="color-grid">
-                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);" onclick="startBotWithColor('BLUE')">
-                    <span class="pawn-dot" style="background:#3b82f6;"></span>
-                    <span>BLUE</span>
-                </button>
-                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #dc2626, #b91c1c);" onclick="startBotWithColor('RED')">
-                    <span class="pawn-dot" style="background:#ef4444;"></span>
-                    <span>RED</span>
-                </button>
-                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #16a34a, #15803d);" onclick="startBotWithColor('GREEN')">
-                    <span class="pawn-dot" style="background:#22c55e;"></span>
-                    <span>GREEN</span>
-                </button>
-                <button type="button" class="color-choice-btn" style="background: linear-gradient(135deg, #ca8a04, #a16207);" onclick="startBotWithColor('YELLOW')">
-                    <span class="pawn-dot" style="background:#eab308;"></span>
-                    <span>YELLOW</span>
-                </button>
-            </div>
-            <button type="button" class="btn-modal-close" style="width:100%;" onclick="closeBotColorPicker()">CANCEL</button>
-        </div>
-    </div>
-
     <!-- JOIN ROOM 4-DIGIT CODE POPUP -->
     <div id="join-code-modal" class="modal-overlay">
         <div class="modal-card" style="border-color: #38bdf8;">
@@ -707,23 +651,16 @@ function hideAllSplashes() {
     setTimeout(hideAllSplashes, 2800);
 })();
 
-// --- VS COMPUTER COLOR PICKER ---
+// --- VS COMPUTER TOKEN COLOR & PLAYERS POPUP ---
 function openBotColorPicker() {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
         alert("⚠️ Kam se kam 50 coins hone chahiye match lagane ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
         return;
     }
-    document.getElementById('bot-color-modal').style.display = 'flex';
-}
-
-function closeBotColorPicker() {
-    document.getElementById('bot-color-modal').style.display = 'none';
-}
-
-function startBotWithColor(chosenTeam) {
-    closeBotColorPicker();
-    startPaidGame(`game.html?mode=ai&team=${chosenTeam}`);
+    if (typeof window.openComputerSetupPopup === 'function') {
+        window.openComputerSetupPopup();
+    }
 }
 
 // --- JOIN CODE POPUP HANDLERS ---

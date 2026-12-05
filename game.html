@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>3D Ludo Arena</title>
     <script src="capacitor.js"></script>
-    <script src="match_victory.js?v=final_fix_1"></script>
     <script src="coin_pot.js"></script>
     <script src="ads.js"></script>
     <style>
@@ -140,7 +139,7 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
-            width: 142px;
+            width: 146px;
             transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
@@ -149,7 +148,7 @@
         .pos-yellow { bottom: 78px !important; right: 12px; border-color: rgba(234, 179, 8, 0.65) !important; }
         .pos-blue { bottom: 78px !important; left: 12px; border-color: rgba(59, 130, 246, 0.75) !important; }
 
-        .turn-row { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .turn-row { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
         .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
         #msg { font-size: 10px; color: #f8fafc; font-weight: 600; line-height: 1.25; }
 
@@ -179,35 +178,67 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%) scale(0.8);
-            background: rgba(15, 23, 42, 0.98);
-            padding: 24px 18px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            padding: 20px 16px;
             border-radius: 24px;
             border: 2.5px solid #facc15;
-            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(250, 204, 21, 0.4);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.92), 0 0 30px rgba(250, 204, 21, 0.35);
             color: #fff;
             text-align: center;
             z-index: 100005;
             display: none;
             width: 92%;
-            max-width: 360px;
+            max-width: 370px;
             overflow: hidden;
             backdrop-filter: blur(12px);
             transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        #winner-title { font-size: 26px; font-weight: 900; color: #facc15; letter-spacing: 0.5px; }
-        #winner-sub { font-size: 14px; margin-top: 8px; color: #f8fafc; font-weight: 600; line-height: 1.5; }
+        #winner-title { font-size: 22px; font-weight: 900; color: #facc15; letter-spacing: 0.5px; }
+        #winner-sub { font-size: 13px; margin-top: 6px; color: #f8fafc; font-weight: 600; line-height: 1.4; }
+
+        .rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            text-align: left;
+        }
+        .rank-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .rank-row.is-loser {
+            background: rgba(127, 29, 29, 0.45);
+            border-color: rgba(239, 68, 68, 0.55);
+        }
+        .rank-row.is-first {
+            background: rgba(202, 138, 4, 0.25);
+            border-color: #facc15;
+        }
+        .rank-badge {
+            font-size: 11px;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
 
         .end-btn-group {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            margin-top: 18px;
+            gap: 9px;
+            margin-top: 16px;
         }
         .end-btn {
             border: none;
             border-radius: 12px;
-            padding: 12px;
-            font-size: 15px;
+            padding: 11px;
+            font-size: 14px;
             font-weight: 800;
             cursor: pointer;
             transition: transform 0.1s ease;
@@ -222,7 +253,7 @@
 </head>
 <body>
 
-<!-- TOP HEADER (Home on Left, Single Emoji Trigger on Right) -->
+<!-- TOP HEADER -->
 <div id="top-header">
     <button id="exit-home-btn" title="Dashboard" onclick="exitToDashboard()">
         <svg viewBox="0 0 24 24">
@@ -254,8 +285,9 @@
 <canvas id="fireworks-canvas"></canvas>
 
 <div id="winner-banner">
-    <div id="winner-title">🏆 BLUE WINS! 🏆</div>
-    <div id="winner-sub">Champion of 3D Ludo Arena!</div>
+    <div id="winner-title">🏆 MATCH RESULTS 🏆</div>
+    <div id="winner-sub"></div>
+    <div class="rank-list" id="winner-rank-list"></div>
 
     <div class="end-btn-group">
         <button class="end-btn btn-home" onclick="exitToDashboard()">RETURN TO DASHBOARD 🏠</button>
@@ -270,6 +302,7 @@ const PROFILE_KEY = "ludo_user_profile_v4";
 // --- 1. PARAMETERS & CONFIG ---
 const urlParams = new URLSearchParams(window.location.search);
 const selectedMode = (urlParams.get('mode') || '4').toLowerCase();
+const aiPlayersCount = parseInt(urlParams.get('players') || '2', 10);
 const isAIMode = (selectedMode === 'ai');
 
 const VALID_COLORS = ["BLUE", "RED", "GREEN", "YELLOW"];
@@ -283,6 +316,15 @@ const OPPOSITE_TEAM = {
 const rawTeamParam = (urlParams.get('team') || 'BLUE').toUpperCase();
 const humanTeam = VALID_COLORS.includes(rawTeamParam) ? rawTeamParam : "BLUE";
 const botTeam = OPPOSITE_TEAM[humanTeam];
+
+let humanPlayerName = "You";
+try {
+    const pRaw = localStorage.getItem(PROFILE_KEY);
+    if (pRaw) {
+        const pObj = JSON.parse(pRaw);
+        if (pObj && pObj.name) humanPlayerName = pObj.name;
+    }
+} catch (e) {}
 
 if (isAIMode) {
     const ew = document.getElementById('emoji-wrapper');
@@ -316,7 +358,7 @@ function sendReactionEmoji(emoji) {
     setTimeout(() => el.remove(), 1400);
 }
 
-// --- CLEAN ENGLISH OFFLINE / NO-INTERNET POPUP ---
+// --- OFFLINE POPUP ---
 function showGameOfflinePopup() {
     if (document.getElementById('game-offline-modal')) return;
     const div = document.createElement('div');
@@ -392,14 +434,42 @@ window.addEventListener('pointerdown', unlockGameAudio);
 window.addEventListener('click', unlockGameAudio);
 
 let turnList = ["BLUE", "GREEN"];
-if (selectedMode === '3') turnList = ["BLUE", "RED", "GREEN"];
-else if (selectedMode === '4') turnList = ["BLUE", "RED", "GREEN", "YELLOW"];
-else if (selectedMode === '2') turnList = ["BLUE", "GREEN"];
-else if (isAIMode) turnList = [humanTeam, botTeam];
+if (isAIMode) {
+    if (aiPlayersCount === 4) {
+        const startPos = VALID_COLORS.indexOf(humanTeam);
+        turnList = [0, 1, 2, 3].map(offset => VALID_COLORS[(startPos + offset) % 4]);
+    } else {
+        turnList = [humanTeam, botTeam];
+    }
+} else if (selectedMode === '3') {
+    turnList = ["BLUE", "RED", "GREEN"];
+} else if (selectedMode === '4') {
+    turnList = ["BLUE", "RED", "GREEN", "YELLOW"];
+} else if (selectedMode === '2') {
+    turnList = ["BLUE", "GREEN"];
+}
+
+function isTeamBot(team) {
+    return isAIMode && team !== humanTeam;
+}
+
+const playerDisplayNames = {};
+let botCounter = 1;
+turnList.forEach(t => {
+    if (isAIMode) {
+        if (t === humanTeam) {
+            playerDisplayNames[t] = humanPlayerName;
+        } else {
+            playerDisplayNames[t] = (aiPlayersCount === 4) ? `Computer ${botCounter++}` : `Computer`;
+        }
+    } else {
+        playerDisplayNames[t] = (t === "BLUE") ? humanPlayerName : t;
+    }
+});
 
 const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
 
-// --- 2. THREE.JS 3D SCENE & BOARD ROTATION FOR CHOSEN COLOR ---
+// --- 2. THREE.JS 3D SCENE & BOARD ROTATION ---
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
 
@@ -456,7 +526,7 @@ sun.shadow.camera.bottom = -12;
 sun.shadow.bias = -0.0003;
 scene.add(sun);
 
-// --- 3. REALISTIC CARVED WOOD + VINE & LEAF BORDER ---
+// --- 3. CARVED WOOD + VINE & LEAF BORDER ---
 const C_RED    = 0xef4444;
 const C_GREEN  = 0x22c55e;
 const C_YELLOW = 0xeab308;
@@ -894,7 +964,7 @@ function rearrangeHomeLaneTokens(team) {
     }
 }
 
-// --- 5. CELEBRATIONS ---
+// --- 5. RANK-WISE CELEBRATION & LOSER CALCULATION ---
 const activeParticles = [];
 function spawnHomeSparkBurst(pos, hexColor) {
     const pCount = 35;
@@ -930,6 +1000,25 @@ function resizeFwCanvas() {
 window.addEventListener('resize', resizeFwCanvas);
 resizeFwCanvas();
 
+function computeMatchStandings(firstWinnerTeam) {
+    const standings = turnList.map(t => {
+        const teamPawns = allPawns.filter(p => p.team === t);
+        const finishedCount = teamPawns.filter(p => p.state === "FINISHED").length;
+        const totalSteps = teamPawns.reduce((sum, p) => sum + (p.state === "BASE" ? 0 : p.stepCount), 0);
+        const score = (t === firstWinnerTeam ? 100000 : 0) + (finishedCount * 1000) + totalSteps;
+        return {
+            team: t,
+            name: playerDisplayNames[t] || t,
+            finishedCount,
+            totalSteps,
+            score
+        };
+    });
+
+    standings.sort((a, b) => b.score - a.score);
+    return standings;
+}
+
 function triggerWinnerCelebration(winnerTeam) {
     localStorage.removeItem(MATCH_STATE_KEY);
     fwCanvas.style.display = 'block';
@@ -940,46 +1029,85 @@ function triggerWinnerCelebration(winnerTeam) {
         setTimeout(() => window.showAdMobInterstitial(), 1200);
     }
 
-    const winnerColorHex = '#' + TEAMS[winnerTeam].hex.toString(16).padStart(6, '0');
-    let subTextHtml = `Champion of 3D Ludo Arena!`;
+    const standings = computeMatchStandings(winnerTeam);
+    const totalCount = standings.length;
+    const humanIndex = standings.findIndex(s => s.team === (isAIMode ? humanTeam : "BLUE"));
+    const humanRank = humanIndex + 1;
 
+    const winnerColorHex = '#' + TEAMS[winnerTeam].hex.toString(16).padStart(6, '0');
     const winTitleEl = document.getElementById('winner-title');
-    winTitleEl.innerText = `🏆 ${winnerTeam} WINS! 🏆`;
+    winTitleEl.innerText = `🏆 ${standings[0].name.toUpperCase()} WINS!`;
     winTitleEl.style.color = winnerColorHex;
     banner.style.borderColor = winnerColorHex;
-    banner.style.boxShadow = `0 0 50px rgba(0,0,0,0.9), 0 0 30px ${winnerColorHex}66`;
 
-    const didHumanWin = isAIMode ? (winnerTeam === humanTeam) : (winnerTeam === "BLUE");
+    let coinReward = 0;
+    if (humanRank === 1) {
+        coinReward = (totalCount === 4) ? 200 : 150;
+    } else if (totalCount === 4 && humanRank === 2) {
+        coinReward = 75;
+    } else if (totalCount === 4 && humanRank === 3) {
+        coinReward = 25;
+    }
 
-    if (didHumanWin) {
+    if (coinReward > 0) {
         try {
             let saved = localStorage.getItem(PROFILE_KEY);
-            let profileData = saved ? JSON.parse(saved) : { name: "User", coins: 200, level: 1, xp: 45 };
+            let profileData = saved ? JSON.parse(saved) : { name: humanPlayerName, coins: 200, level: 1, xp: 45 };
+            profileData.coins = Number(profileData.coins || 0) + coinReward;
 
-            profileData.coins = Number(profileData.coins || 0) + 150;
-            
-            let curXp = Number(profileData.xp || 45) + 25;
+            let curXp = Number(profileData.xp || 45) + (humanRank === 1 ? 30 : 15);
             let curLvl = Number(profileData.level || 1);
             if (curXp >= 100) {
                 curLvl += 1;
-                curXp = curXp - 100;
+                curXp -= 100;
             }
             profileData.xp = curXp;
             profileData.level = curLvl;
-
             localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
-            subTextHtml = `Victory is yours!<br><span style="color:#facc15; font-size:18px; font-weight:800;">🪙 +150 Coins Added!</span><br><small style="color:#94a3b8; font-size:12px;">(50 Entry Refund + 100 Prize)</small>`;
-        } catch(e) {
-            console.error("Coin Reward error:", e);
-        }
-    } else {
-        const isBotWinner = (isAIMode && winnerTeam === botTeam);
-        subTextHtml = isBotWinner 
-            ? `Better luck next time!<br><span style="color:#ef4444; font-size:15px; font-weight:700;">Computer (${botTeam}) won the match.</span>`
-            : `<span style="color:${winnerColorHex}; font-size:16px; font-weight:700;">${winnerTeam} finished first!</span><br>Good game!`;
+        } catch (e) {}
     }
 
-    document.getElementById('winner-sub').innerHTML = subTextHtml;
+    const subEl = document.getElementById('winner-sub');
+    if (humanRank === 1) {
+        subEl.innerHTML = `<span style="color:#facc15; font-size:16px; font-weight:800;">🪙 +${coinReward} Coins Won!</span>`;
+    } else if (humanRank === totalCount) {
+        subEl.innerHTML = `<span style="color:#f87171; font-size:15px; font-weight:800;">❌ You finished Last (LOSER)</span>`;
+    } else {
+        subEl.innerHTML = `<span style="color:#38bdf8; font-size:15px; font-weight:800;">🎖️ You secured Rank #${humanRank} (+${coinReward} Coins)</span>`;
+    }
+
+    const rankListEl = document.getElementById('winner-rank-list');
+    rankListEl.innerHTML = standings.map((st, idx) => {
+        const rankNum = idx + 1;
+        const isLast = (rankNum === totalCount);
+        const tHex = '#' + TEAMS[st.team].hex.toString(16).padStart(6, '0');
+        let badgeText = `#${rankNum}`;
+        let badgeStyle = `background: rgba(56, 189, 248, 0.2); color: #38bdf8;`;
+
+        if (rankNum === 1) {
+            badgeText = `🥇 1st WINNER`;
+            badgeStyle = `background: #facc15; color: #0f172a;`;
+        } else if (isLast) {
+            badgeText = `💀 LOSER`;
+            badgeStyle = `background: #ef4444; color: #ffffff;`;
+        } else {
+            badgeText = `🥈 Rank #${rankNum}`;
+        }
+
+        return `
+            <div class="rank-row ${rankNum === 1 ? 'is-first' : ''} ${isLast ? 'is-loser' : ''}">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="width:12px; height:12px; border-radius:50%; background:${tHex}; display:inline-block;"></span>
+                    <div>
+                        <div style="font-size:13.5px; font-weight:800; color:#fff;">${st.name}</div>
+                        <div style="font-size:10px; color:#94a3b8;">${st.team} • ${st.finishedCount}/4 Home</div>
+                    </div>
+                </div>
+                <span class="rank-badge" style="${badgeStyle}">${badgeText}</span>
+            </div>
+        `;
+    }).join('');
+
     banner.style.display = 'block';
     setTimeout(() => { banner.style.transform = 'translate(-50%, -50%) scale(1)'; }, 10);
 
@@ -1047,11 +1175,12 @@ function updateFireworks() {
     }
 }
 
-// --- 6. AUTO-SAVE, RESUME & SCREEN SWITCH CRASH PROTECTION ---
+// --- 6. AUTO-SAVE & RESUME ---
 function saveCurrentMatchState() {
     try {
         const stateData = {
             mode: selectedMode,
+            aiPlayersCount: aiPlayersCount,
             humanTeam: humanTeam,
             currentTurn: currentTurn,
             pawns: allPawns.map(p => ({
@@ -1072,7 +1201,7 @@ function restoreMatchState() {
         if (!raw) return false;
         const saved = JSON.parse(raw);
         if (saved.mode !== selectedMode) return false;
-        if (isAIMode && saved.humanTeam !== humanTeam) return false;
+        if (isAIMode && (saved.humanTeam !== humanTeam || saved.aiPlayersCount !== aiPlayersCount)) return false;
 
         saved.pawns.forEach(sp => {
             const pawn = allPawns.find(p => p.team === sp.team && p.id === sp.id);
@@ -1131,21 +1260,6 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('pagehide', saveCurrentMatchState);
 window.addEventListener('blur', saveCurrentMatchState);
-
-renderer.domElement.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    isPageHidden = true;
-    saveCurrentMatchState();
-}, false);
-
-renderer.domElement.addEventListener('webglcontextrestored', () => {
-    isPageHidden = false;
-    try {
-        fitBoardCamera();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.render(scene, camera);
-    } catch(e) {}
-}, false);
 
 // --- 7. PRO TACTICAL COMPUTER (BOT) ENGINE ---
 function countThreateningEnemiesAt(team, trackIdx) {
@@ -1208,52 +1322,23 @@ function evaluateBotMoveScore(pawn, roll) {
     const currentThreats = (pawn.state === "TRACK") ? countThreateningEnemiesAt(pawn.team, pawn.trackIdx) : 0;
     if (currentThreats > 0) {
         score += (isLastToken ? 9000 : 5500) * currentThreats;
-        if (landingOnSafeStar || nextSteps >= 51) {
-            score += 4500;
-        }
+        if (landingOnSafeStar || nextSteps >= 51) score += 4500;
     }
 
-    if (landingOnSafeStar) {
-        score += isLastToken ? 6500 : 3800;
-    }
-
-    if (currentlyOnSafeStar && !landingOnSafeStar && nextSteps < 51) {
-        score -= isLastToken ? 4500 : 2200;
-    }
+    if (landingOnSafeStar) score += isLastToken ? 6500 : 3800;
+    if (currentlyOnSafeStar && !landingOnSafeStar && nextSteps < 51) score -= isLastToken ? 4500 : 2200;
 
     if (targetTrackIdx !== -1) {
         const friendlyOnTarget = allPawns.find(o => o !== pawn && o.team === pawn.team && o.state === "TRACK" && o.trackIdx === targetTrackIdx);
         if (friendlyOnTarget) score += 2200;
-    }
 
-    if (targetTrackIdx !== -1) {
         const futureThreats = countThreateningEnemiesAt(pawn.team, targetTrackIdx);
-        if (futureThreats > 0) {
-            const dangerPenalty = isLastToken ? 11000 : 4200;
-            score -= (dangerPenalty * futureThreats);
-        }
-
-        if (isEnemyBaseSpawnDanger(pawn.team, targetTrackIdx)) {
-            score -= isLastToken ? 3500 : 1200;
-        }
-
-        if (futureThreats === 0) {
-            const enemiesAhead = allPawns.filter(o => o.team !== pawn.team && o.state === "TRACK" && !SAFE_INDEXES.includes(o.trackIdx));
-            for (let enemy of enemiesAhead) {
-                const chaseDist = (enemy.trackIdx - targetTrackIdx + 52) % 52;
-                if (chaseDist >= 1 && chaseDist <= 6) {
-                    score += 1800;
-                }
-            }
-        }
+        if (futureThreats > 0) score -= ((isLastToken ? 11000 : 4200) * futureThreats);
+        if (isEnemyBaseSpawnDanger(pawn.team, targetTrackIdx)) score -= isLastToken ? 3500 : 1200;
     }
 
-    if (pawn.state === "HOME_LANE") {
-        score += 3500 + (nextSteps * 30);
-    }
-
+    if (pawn.state === "HOME_LANE") score += 3500 + (nextSteps * 30);
     score += nextSteps * (isLastToken ? 12 : 22);
-
     return score;
 }
 
@@ -1303,7 +1388,7 @@ const ludoDice = new LudoDice(scene, (val) => {
     }
 
     const currentTeam = turnList[currentTurn];
-    const isBot = (isAIMode && currentTeam === botTeam);
+    const isBot = isTeamBot(currentTeam);
     const playerTokens = allPawns.filter(p => p.team === currentTeam);
     const validPawns = playerTokens.filter(p => canPawnMove(p, rolledNumber));
 
@@ -1312,17 +1397,17 @@ const ludoDice = new LudoDice(scene, (val) => {
         setTimeout(() => passTurn(false), 300);
     } else {
         if (isBot) {
-            msgEl.innerText = (rolledNumber === 6) ? `🤖 YEAH BOI! Bot rolled 6!` : `🤖 Bot rolled ${rolledNumber}!`;
+            msgEl.innerText = `🤖 ${playerDisplayNames[currentTeam]} rolled ${rolledNumber}!`;
             setTimeout(() => {
                 const bestPawn = pickBestBotMove(validPawns, rolledNumber);
                 handleMove(bestPawn);
             }, 350);
         } else {
             if (validPawns.length === 1) {
-                msgEl.innerText = (rolledNumber === 6) ? `🎉 YEAH BOI! 6 Aaya!` : `Moving... (${rolledNumber})`;
+                msgEl.innerText = `Moving... (${rolledNumber})`;
                 handleMove(validPawns[0]);
             } else {
-                msgEl.innerText = (rolledNumber === 6) ? `🎉 YEAH BOI! 6 Aaya! Gitti chuno.` : `Rolled ${rolledNumber}! Gitti chuno.`;
+                msgEl.innerText = `Rolled ${rolledNumber}! Gitti chuno.`;
                 canPickToken = true;
             }
         }
@@ -1330,40 +1415,35 @@ const ludoDice = new LudoDice(scene, (val) => {
 });
 
 function updateTurnDisplay(team, isBonus) {
-    const isBot = (isAIMode && team === botTeam);
+    const isBot = isTeamBot(team);
     const teamHexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
 
     uiBar.className = '';
-    if (isAIMode) {
-        uiBar.classList.add(isBot ? 'pos-green' : 'pos-blue');
-        uiBar.style.borderColor = teamHexStr;
-    } else {
-        uiBar.style.borderColor = '';
-        if (team === "RED") uiBar.classList.add('pos-red');
-        else if (team === "GREEN") uiBar.classList.add('pos-green');
-        else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
-        else if (team === "BLUE") uiBar.classList.add('pos-blue');
-    }
+    uiBar.style.borderColor = '';
+    if (team === "RED") uiBar.classList.add('pos-red');
+    else if (team === "GREEN") uiBar.classList.add('pos-green');
+    else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
+    else if (team === "BLUE") uiBar.classList.add('pos-blue');
 
     exitHomeBtn.style.borderColor = teamHexStr;
     exitHomeBtn.style.color = teamHexStr;
     exitHomeBtn.style.boxShadow = `0 8px 24px ${teamHexStr}44`;
 
-    turnTxt.innerText = isBot ? `BOT (${team})` : team;
+    turnTxt.innerText = playerDisplayNames[team] || team;
     turnDot.style.background = teamHexStr;
     rollBtn.style.background = teamHexStr;
 
     if (isBot) {
         rollBtn.disabled = true;
-        msgEl.innerText = isBonus ? "🤖 Bot got Bonus Roll!" : "🤖 Bot rolling dice...";
+        msgEl.innerText = isBonus ? `🤖 Bonus Roll!` : `🤖 Rolling dice...`;
         setTimeout(() => {
-            if (turnList[currentTurn] === botTeam && !ludoDice.isRolling) {
-                ludoDice.roll(botTeam);
+            if (turnList[currentTurn] === team && !ludoDice.isRolling) {
+                ludoDice.roll(team);
             }
         }, 550);
     } else {
         rollBtn.disabled = false;
-        msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : `Turn: ${team} (Roll karo!)`;
+        msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : "Aapki baari! Roll karo!";
     }
 }
 
@@ -1376,7 +1456,7 @@ function canPawnMove(pawn, roll) {
 function triggerRoll() {
     playSound(clickAudio);
     const currentTeam = turnList[currentTurn];
-    if (isAIMode && currentTeam === botTeam) return;
+    if (isTeamBot(currentTeam)) return;
     if (ludoDice.isRolling || canPickToken || isTokenMoving) return;
 
     rollBtn.disabled = true;
@@ -1392,7 +1472,7 @@ const mouse = new THREE.Vector2();
 window.addEventListener('pointerdown', (e) => {
     if (!canPickToken || isTokenMoving) return;
     const currentTeam = turnList[currentTurn];
-    if (isAIMode && currentTeam === botTeam) return;
+    if (isTeamBot(currentTeam)) return;
 
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -1471,7 +1551,7 @@ function handleMove(pawn) {
                     return;
                 } else {
                     playSound(niceAudio);
-                    msgEl.innerText = `✨ NICE! ${pawn.team} ka token Home pahuch gaya! Bonus Turn!`;
+                    msgEl.innerText = `✨ ${playerDisplayNames[pawn.team]} ka token Home! Bonus!`;
                 }
             } else if (pawn.stepCount >= 51) {
                 pawn.state = "HOME_LANE";
@@ -1527,7 +1607,7 @@ function checkCut(activePawn) {
     allPawns.forEach(other => {
         if (other !== activePawn && other.team !== activePawn.team && other.state === "TRACK" && other.trackIdx === activePawn.trackIdx) {
             playSound(cutAudio);
-            msgEl.innerText = `💥 ${activePawn.team} ne ${other.team} ko kaat diya! Bonus Turn!`;
+            msgEl.innerText = `💥 ${playerDisplayNames[activePawn.team]} ne ${playerDisplayNames[other.team]} ko kaata!`;
             other.state = "BASE";
             other.trackIdx = -1;
             other.stepCount = 0;
@@ -1603,7 +1683,7 @@ const activeTeam = turnList[currentTurn];
 ludoDice.moveToTeam(activeTeam);
 updateTurnDisplay(activeTeam, false);
 if (wasRestored) {
-    msgEl.innerText = "Match Resumed! Turn: " + activeTeam;
+    msgEl.innerText = "Match Resumed!";
 }
 </script>
 </body>
