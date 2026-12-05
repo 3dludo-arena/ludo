@@ -369,6 +369,7 @@
 
         .btn-friends { background: linear-gradient(135deg, #f59e0b, #ea580c); border: 1.5px solid rgba(255, 255, 255, 0.2); }
         .btn-vs-bot  { background: linear-gradient(135deg, #6366f1, #a855f7); border: 1.5px solid rgba(255, 255, 255, 0.2); }
+        .btn-random-online { background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid rgba(255, 255, 255, 0.25); }
         .btn-create-online { background: linear-gradient(135deg, #ef4444, #dc2626); border: 1.5px solid rgba(255, 255, 255, 0.22); }
         .btn-join-online   { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: 1.5px solid rgba(255, 255, 255, 0.22); }
 
@@ -549,6 +550,7 @@
             <span id="daily-timer-pill">CLAIM +50 🪙</span>
         </button>
 
+        <!-- 1. OFFLINE MODES BOX -->
         <div class="mode-card">
             <div class="card-header-label">🎮 Offline Modes</div>
             <button type="button" class="main-btn btn-friends" onclick="startPaidGame('home.html')">
@@ -561,17 +563,28 @@
             </button>
         </div>
 
-        <div class="mode-card" style="border-color: rgba(16, 185, 129, 0.45);">
-            <div class="card-header-label">🌐 Online Multiplayer</div>
-            <div class="live-online-badge">🟢 LIVE • Up to 4 Players + Voice Chat 🎙️</div>
+        <!-- 2. RANDOM ONLINE MATCHMAKING BOX -->
+        <div class="mode-card" style="border-color: rgba(16, 185, 129, 0.55);">
+            <div class="card-header-label">⚡ Quick Online Match</div>
+            <div class="live-online-badge">🟢 LIVE • 1v1 Random Players + Voice Chat 🎙️</div>
+            <button type="button" class="main-btn btn-random-online" onclick="startPaidGame('random_match.html')">
+                <span>🌍 Random Online</span>
+                <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
+            </button>
+        </div>
+
+        <!-- 3. PRIVATE ROOM ONLINE WITH FRIENDS BOX -->
+        <div class="mode-card" style="border-color: rgba(56, 189, 248, 0.45);">
+            <div class="card-header-label">🌐 Play Online With Friends</div>
+            <div class="live-online-badge" style="background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #7dd3fc;">👥 Up to 4 Players • Entry: 50 Coins</div>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px;">
-                <button type="button" class="main-btn btn-create-online" onclick="window.location.href='waiting.html?mode=create'">
+                <button type="button" class="main-btn btn-create-online" onclick="startPaidGame('waiting.html?mode=create')">
                     <span>➕ Create Room</span>
-                    <span class="tag">FREE 🎲</span>
+                    <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
                 </button>
                 <button type="button" class="main-btn btn-join-online" onclick="openJoinCodeModal()">
                     <span>🔗 Join Room</span>
-                    <span class="tag">4-Digit Code</span>
+                    <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
                 </button>
             </div>
         </div>
@@ -610,7 +623,7 @@
         <div class="modal-card" style="border-color: #38bdf8;">
             <div style="font-size:34px;">🔗</div>
             <div class="modal-title">Join Online Room</div>
-            <p style="font-size:12px; color:#94a3b8;">Apne dost ka 4-digit Room Code daalein:</p>
+            <p style="font-size:12px; color:#94a3b8;">Apne dost ka 4-digit Room Code daalein (Entry: 50 Coins):</p>
             <input type="tel" id="join-room-input" class="code-input" maxlength="4" placeholder="1234" inputmode="numeric">
             <div class="modal-btns">
                 <button type="button" class="btn-modal-save" onclick="submitJoinRoomCode()">JOIN 🚀</button>
@@ -715,6 +728,11 @@ function startBotWithColor(chosenTeam) {
 
 // --- JOIN CODE POPUP HANDLERS ---
 function openJoinCodeModal() {
+    const data = getProfile();
+    if (Number(data.coins || 0) < 50) {
+        alert("⚠️ Kam se kam 50 coins hone chahiye room join karne ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
+        return;
+    }
     const inp = document.getElementById('join-room-input');
     inp.value = '';
     document.getElementById('join-code-modal').style.display = 'flex';
@@ -731,7 +749,8 @@ function submitJoinRoomCode() {
         alert("Kripya sahi 4-digit Room Code daalein!");
         return;
     }
-    window.location.href = `waiting.html?mode=join&room=${code}`;
+    closeJoinCodeModal();
+    startPaidGame(`waiting.html?mode=join&room=${code}`);
 }
 
 // --- AUDIO FX ---
@@ -890,7 +909,7 @@ document.addEventListener('pointerdown', (e) => {
     }
 })();
 
-// 2. PROFILE STORAGE & ECONOMY (NEW PLAYER = 200 COINS)
+// 2. PROFILE STORAGE & ECONOMY (NEW PLAYER = 200 COINS, ENTRY = 50 COINS)
 const PROFILE_KEY = "ludo_user_profile_v4";
 const DEFAULT_PROFILE = {
     name: "User",
@@ -936,15 +955,17 @@ function loadProfile() {
 function startPaidGame(redirectUrl) {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
-        alert("⚠️ Kam se kam 50 coins hone chahiye match lagane ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
+        alert("⚠️ Kam se kam 50 Coins hone chahiye match khelne ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
         return;
     }
     data.coins = Number(data.coins) - 50;
     try {
         localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
+        localStorage.setItem("ludo_entry_paid_50_v1", "50");
         Object.keys(localStorage).forEach(key => {
             if (
                 key !== PROFILE_KEY &&
+                key !== 'ludo_entry_paid_50_v1' &&
                 key !== 'ludo_onboarding_completed_v1' &&
                 !key.toLowerCase().includes('profile') &&
                 !key.toLowerCase().includes('onboarding')

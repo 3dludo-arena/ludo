@@ -71,8 +71,8 @@
             filter: brightness(1.12);
         }
 
-        .btn-2p { background: linear-gradient(135deg, #ef4444, #eab308); }
-        .btn-3p { background: linear-gradient(135deg, #ef4444, #22c55e); }
+        .btn-2p { background: linear-gradient(135deg, #2563eb, #16a34a); }
+        .btn-3p { background: linear-gradient(135deg, #2563eb, #ef4444, #22c55e); }
         .btn-4p { background: linear-gradient(135deg, #3b82f6, #a855f7); }
 
         .tag {
@@ -113,12 +113,12 @@
 
         <button type="button" class="mode-btn btn-2p" onclick="navToGame(2)">
             <span>⚔️ 2 Players</span>
-            <span class="tag">Red vs Yellow</span>
+            <span class="tag">Blue vs Green</span>
         </button>
 
         <button type="button" class="mode-btn btn-3p" onclick="navToGame(3)">
             <span>⚡ 3 Players</span>
-            <span class="tag">Red, Green, Yellow</span>
+            <span class="tag">Blue, Red, Green</span>
         </button>
 
         <button type="button" class="mode-btn btn-4p" onclick="navToGame(4)">
@@ -149,14 +149,12 @@ document.addEventListener('pointerdown', (e) => {
 
 function navToGame(players) {
     setTimeout(() => {
-        // Seedha game.html par bhejega player count ke sath
         window.location.href = `game.html?mode=${players}`;
     }, 120);
 }
 
 function navBack() {
     setTimeout(() => {
-        // Wapas main screen index.html par
         window.location.href = 'index.html';
     }, 120);
 }

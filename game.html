@@ -6,6 +6,7 @@
     <title>3D Ludo Arena</title>
     <script src="capacitor.js"></script>
     <script src="match_victory.js?v=final_fix_1"></script>
+    <script src="coin_pot.js"></script>
     <script src="ads.js"></script>
     <style>
         * { box-sizing: border-box; }
@@ -270,10 +271,22 @@
 const MATCH_STATE_KEY = "ludo_active_match_state_v4";
 const PROFILE_KEY = "ludo_user_profile_v4";
 
-// --- 1. PARAMETERS & CONFIG (Hide Emoji immediately in AI mode) ---
+// --- 1. PARAMETERS & CONFIG ---
 const urlParams = new URLSearchParams(window.location.search);
 const selectedMode = (urlParams.get('mode') || '4').toLowerCase();
 const isAIMode = (selectedMode === 'ai');
+
+const VALID_COLORS = ["BLUE", "RED", "GREEN", "YELLOW"];
+const OPPOSITE_TEAM = {
+    BLUE: "GREEN",
+    GREEN: "BLUE",
+    RED: "YELLOW",
+    YELLOW: "RED"
+};
+
+const rawTeamParam = (urlParams.get('team') || 'BLUE').toUpperCase();
+const humanTeam = VALID_COLORS.includes(rawTeamParam) ? rawTeamParam : "BLUE";
+const botTeam = OPPOSITE_TEAM[humanTeam];
 
 if (isAIMode) {
     const ew = document.getElementById('emoji-wrapper');
@@ -385,13 +398,21 @@ window.addEventListener('click', unlockGameAudio);
 let turnList = ["BLUE", "GREEN"];
 if (selectedMode === '3') turnList = ["BLUE", "RED", "GREEN"];
 else if (selectedMode === '4') turnList = ["BLUE", "RED", "GREEN", "YELLOW"];
-else if (selectedMode === 'ai' || selectedMode === '2') turnList = ["BLUE", "GREEN"];
+else if (selectedMode === '2') turnList = ["BLUE", "GREEN"];
+else if (isAIMode) turnList = [humanTeam, botTeam];
 
 const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
 
-// --- 2. THREE.JS 3D SCENE & AUTO-FIT RESPONSIVE CAMERA ---
+// --- 2. THREE.JS 3D SCENE & BOARD ROTATION FOR CHOSEN COLOR ---
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+const TEAM_CAMERA_ANGLES = {
+    BLUE:   0,                 // BLUE (-4.4, +4.4) -> Bottom-Left
+    RED:    -Math.PI / 2,      // RED (-4.4, -4.4) -> Bottom-Left
+    GREEN:  Math.PI,           // GREEN (+4.4, -4.4) -> Bottom-Left
+    YELLOW: Math.PI / 2        // YELLOW (+4.4, +4.4) -> Bottom-Left
+};
 
 function fitBoardCamera() {
     const aspect = window.innerWidth / window.innerHeight;
@@ -406,7 +427,11 @@ function fitBoardCamera() {
     const hDist = (targetSpan / 2) / (Math.tan(fovRad / 2) * aspect);
     const dist = Math.max(vDist, hDist);
 
-    camera.position.set(0, dist * 0.82, dist * 0.57);
+    const viewTeam = isAIMode ? humanTeam : "BLUE";
+    const theta = TEAM_CAMERA_ANGLES[viewTeam] || 0;
+    const radius = dist * 0.57;
+
+    camera.position.set(Math.sin(theta) * radius, dist * 0.82, Math.cos(theta) * radius);
     camera.lookAt(0, -0.4, 0);
     camera.updateProjectionMatrix();
 }
@@ -928,10 +953,12 @@ function triggerWinnerCelebration(winnerTeam) {
     banner.style.borderColor = winnerColorHex;
     banner.style.boxShadow = `0 0 50px rgba(0,0,0,0.9), 0 0 30px ${winnerColorHex}66`;
 
-    if (winnerTeam === "BLUE") {
+    const didHumanWin = isAIMode ? (winnerTeam === humanTeam) : (winnerTeam === "BLUE");
+
+    if (didHumanWin) {
         try {
             let saved = localStorage.getItem(PROFILE_KEY);
-            let profileData = saved ? JSON.parse(saved) : { name: "User", coins: 150, level: 1, xp: 45 };
+            let profileData = saved ? JSON.parse(saved) : { name: "User", coins: 200, level: 1, xp: 45 };
 
             profileData.coins = Number(profileData.coins || 0) + 150;
             
@@ -950,9 +977,9 @@ function triggerWinnerCelebration(winnerTeam) {
             console.error("Coin Reward error:", e);
         }
     } else {
-        const isBotWinner = (isAIMode && winnerTeam === "GREEN");
+        const isBotWinner = (isAIMode && winnerTeam === botTeam);
         subTextHtml = isBotWinner 
-            ? `Better luck next time!<br><span style="color:#ef4444; font-size:15px; font-weight:700;">Computer (Bot) won the match.</span>`
+            ? `Better luck next time!<br><span style="color:#ef4444; font-size:15px; font-weight:700;">Computer (${botTeam}) won the match.</span>`
             : `<span style="color:${winnerColorHex}; font-size:16px; font-weight:700;">${winnerTeam} finished first!</span><br>Good game!`;
     }
 
@@ -1029,6 +1056,7 @@ function saveCurrentMatchState() {
     try {
         const stateData = {
             mode: selectedMode,
+            humanTeam: humanTeam,
             currentTurn: currentTurn,
             pawns: allPawns.map(p => ({
                 team: p.team,
@@ -1048,6 +1076,7 @@ function restoreMatchState() {
         if (!raw) return false;
         const saved = JSON.parse(raw);
         if (saved.mode !== selectedMode) return false;
+        if (isAIMode && saved.humanTeam !== humanTeam) return false;
 
         saved.pawns.forEach(sp => {
             const pawn = allPawns.find(p => p.team === sp.team && p.id === sp.id);
@@ -1280,7 +1309,7 @@ const ludoDice = new LudoDice(scene, (val) => {
     }
 
     const currentTeam = turnList[currentTurn];
-    const isBot = (isAIMode && currentTeam === "GREEN");
+    const isBot = (isAIMode && currentTeam === botTeam);
     const playerTokens = allPawns.filter(p => p.team === currentTeam);
     const validPawns = playerTokens.filter(p => canPawnMove(p, rolledNumber));
 
@@ -1307,20 +1336,26 @@ const ludoDice = new LudoDice(scene, (val) => {
 });
 
 function updateTurnDisplay(team, isBonus) {
-    const isBot = (isAIMode && team === "GREEN");
+    const isBot = (isAIMode && team === botTeam);
     const teamHexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
 
     uiBar.className = '';
-    if (team === "RED") uiBar.classList.add('pos-red');
-    else if (team === "GREEN") uiBar.classList.add('pos-green');
-    else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
-    else if (team === "BLUE") uiBar.classList.add('pos-blue');
+    if (isAIMode) {
+        uiBar.classList.add(isBot ? 'pos-green' : 'pos-blue');
+        uiBar.style.borderColor = teamHexStr;
+    } else {
+        uiBar.style.borderColor = '';
+        if (team === "RED") uiBar.classList.add('pos-red');
+        else if (team === "GREEN") uiBar.classList.add('pos-green');
+        else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
+        else if (team === "BLUE") uiBar.classList.add('pos-blue');
+    }
 
     exitHomeBtn.style.borderColor = teamHexStr;
     exitHomeBtn.style.color = teamHexStr;
     exitHomeBtn.style.boxShadow = `0 8px 24px ${teamHexStr}44`;
 
-    turnTxt.innerText = isBot ? "BOT (GREEN)" : team;
+    turnTxt.innerText = isBot ? `BOT (${team})` : (isAIMode ? `${team} (YOU)` : team);
     turnDot.style.background = teamHexStr;
     rollBtn.style.background = teamHexStr;
 
@@ -1328,8 +1363,8 @@ function updateTurnDisplay(team, isBonus) {
         rollBtn.disabled = true;
         msgEl.innerText = isBonus ? "🤖 Bot got Bonus Roll!" : "🤖 Bot rolling dice...";
         setTimeout(() => {
-            if (turnList[currentTurn] === "GREEN" && !ludoDice.isRolling) {
-                ludoDice.roll("GREEN");
+            if (turnList[currentTurn] === botTeam && !ludoDice.isRolling) {
+                ludoDice.roll(botTeam);
             }
         }, 550);
     } else {
@@ -1347,7 +1382,7 @@ function canPawnMove(pawn, roll) {
 function triggerRoll() {
     playSound(clickAudio);
     const currentTeam = turnList[currentTurn];
-    if (isAIMode && currentTeam === "GREEN") return;
+    if (isAIMode && currentTeam === botTeam) return;
     if (ludoDice.isRolling || canPickToken || isTokenMoving) return;
 
     rollBtn.disabled = true;
@@ -1364,7 +1399,7 @@ const mouse = new THREE.Vector2();
 window.addEventListener('pointerdown', (e) => {
     if (!canPickToken || isTokenMoving) return;
     const currentTeam = turnList[currentTurn];
-    if (isAIMode && currentTeam === "GREEN") return;
+    if (isAIMode && currentTeam === botTeam) return;
 
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;

@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="ads.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>3D Ludo Random Online Match</title>
+    <script src="capacitor.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+            background: radial-gradient(circle at center, #14532d 0%, #091e2e 55%, #030712 100%) !important;
+            font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none;
+        }
+        canvas { display: block; touch-action: none; -webkit-tap-highlight-color: transparent; }
+
+        /* TOP HEADER BAR */
+        #top-header {
+            position: fixed;
+            top: 14px;
+            left: 12px;
+            right: 12px;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        #exit-home-btn {
+            pointer-events: auto;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.94); border: 2px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+            backdrop-filter: blur(10px);
+        }
+        #exit-home-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        #header-right {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .room-tag {
+            background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(16, 185, 129, 0.55);
+            color: #34d399; font-size: 10px; font-weight: 800; padding: 6px 8px; border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        /* SPEAKER MUTE/UNMUTE BUTTON */
+        #speaker-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 2px solid #38bdf8;
+            background: rgba(15, 23, 42, 0.94);
+            color: #38bdf8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+            transition: all 0.2s ease;
+        }
+        #speaker-btn.deafened {
+            border-color: rgba(239, 68, 68, 0.75);
+            color: #f87171;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+        }
+        #speaker-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        /* MIC PILL BUTTON */
+        #mic-btn {
+            height: 38px;
+            padding: 0 11px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            border: 2px solid #22c55e;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.25));
+            color: #4ade80;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+            animation: micLivePulse 1.6s infinite ease-in-out;
+            transition: all 0.2s ease;
+        }
+        #mic-btn.muted {
+            width: 38px;
+            padding: 0;
+            border-radius: 50%;
+            border-color: rgba(239, 68, 68, 0.75);
+            background: rgba(15, 23, 42, 0.94);
+            color: #f87171;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+            animation: none;
+        }
+        #mic-btn svg { width: 17px; height: 17px; fill: currentColor; flex-shrink: 0; }
+
+        .mic-waves {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            height: 14px;
+        }
+        #mic-btn.muted .mic-waves { display: none; }
+        .mic-waves span {
+            width: 2.5px;
+            height: 6px;
+            background: #4ade80;
+            border-radius: 2px;
+            animation: waveBounce 0.75s infinite ease-in-out;
+        }
+        .mic-waves span:nth-child(2) { animation-delay: 0.15s; height: 12px; }
+        .mic-waves span:nth-child(3) { animation-delay: 0.3s; height: 8px; }
+
+        @keyframes waveBounce {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.3); }
+        }
+        @keyframes micLivePulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(34, 197, 94, 0.45); }
+            50% { box-shadow: 0 0 22px rgba(74, 222, 128, 0.85); }
+        }
+
+        #emoji-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        #emoji-toggle-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.94);
+            border: 2px solid rgba(250, 204, 21, 0.55);
+            font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.65);
+        }
+        #emoji-popup {
+            display: none;
+            position: absolute;
+            top: 46px;
+            right: 0;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            border-radius: 999px;
+            padding: 6px 8px;
+            gap: 6px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px);
+            z-index: 100002;
+        }
+        #emoji-popup.open { display: flex; }
+        .emoji-btn {
+            background: rgba(255,255,255,0.08);
+            border: none; border-radius: 50%;
+            width: 34px; height: 34px; font-size: 18px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.12s ease;
+        }
+        .emoji-btn:active { transform: scale(1.25); }
+
+        .floating-emoji-wrap {
+            position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
+            z-index: 99999; pointer-events: none; text-align: center;
+            animation: floatUpEmoji 1.4s ease-out forwards;
+        }
+        .floating-emoji-icon { font-size: 54px; line-height: 1; }
+        .floating-emoji-tag {
+            font-size: 10px; font-weight: 900; background: rgba(15,23,42,0.92);
+            color: #facc15; padding: 2px 8px; border-radius: 10px; margin-top: 2px;
+        }
+        @keyframes floatUpEmoji {
+            0% { opacity: 0; transform: translate(-50%, 15px) scale(0.6); }
+            25% { opacity: 1; transform: translate(-50%, -15px) scale(1.18); }
+            100% { opacity: 0; transform: translate(-50%, -100px) scale(0.95); }
+        }
+
+        /* Active Turn + 10s Countdown Pill */
+        #turn-status-pill {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 90000;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(255,255,255,0.28);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+        }
+        #turn-timer-badge {
+            background: rgba(250, 204, 21, 0.18);
+            border: 1px solid #facc15;
+            color: #facc15;
+            font-family: monospace;
+            font-size: 11.5px;
+            font-weight: 900;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+        #turn-timer-badge.urgent {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+            color: #fca5a5;
+        }
+
+        /* Bottom-left Dice Box sitting cleanly above Ad Banner */
+        #ui-bar {
+            position: absolute; z-index: 20;
+            bottom: 62px !important; left: 12px !important;
+            background: rgba(15, 23, 42, 0.94); padding: 8px 11px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.65); border: 1.5px solid rgba(59, 130, 246, 0.7);
+            backdrop-filter: blur(10px); color: #fff;
+            display: flex; flex-direction: column; gap: 4px; width: 146px;
+            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .turn-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px; color: #94a3b8; font-weight: 700; }
+        .turn-row { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        #msg { font-size: 10.5px; color: #f8fafc; font-weight: 600; line-height: 1.3; }
+
+        #roll-btn {
+            margin-top: 2px; padding: 8px 10px; font-size: 12.5px; font-weight: 800;
+            background: #3b82f6; color: white; border: none; border-radius: 10px;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+        #roll-btn:disabled { background: #475569; cursor: not-allowed; box-shadow: none; }
+        #dice-result { font-size: 11.5px; color: #cbd5e1; font-weight: bold; }
+
+        #winner-banner {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(15, 23, 42, 0.98); padding: 24px 16px; border-radius: 24px;
+            border: 2.5px solid #facc15; box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            color: #fff; text-align: center; z-index: 100005; display: none; width: 92%; max-width: 360px;
+        }
+        #winner-title { font-size: 26px; font-weight: 900; color: #facc15; }
+        #winner-sub { font-size: 14px; margin-top: 8px; color: #f8fafc; font-weight: 600; line-height: 1.5; }
+        .end-btn {
+            width: 100%; border: none; border-radius: 12px; padding: 12px; margin-top: 16px;
+            font-size: 15px; font-weight: 800; cursor: pointer; background: #10b981; color: #fff;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+    <script src="dice.js?v=sync3"></script>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<div id="top-header">
+    <button id="exit-home-btn" title="Exit Random Match" onclick="exitRandomMatch()">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </button>
+
+    <div id="header-right">
+        <div class="room-tag" id="room-badge">🌍 RANDOM</div>
+        <button id="speaker-btn" title="Mute / Unmute Opponent" onclick="toggleSpeakerMute()">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </button>
+        <button id="mic-btn" class="muted" title="Toggle Your Mic" onclick="toggleVoiceChat()">
+            <svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>
+        </button>
+
+        <div id="emoji-wrapper">
+            <button type="button" id="emoji-toggle-btn" title="Reactions" onclick="toggleEmojiPicker(event)">😊</button>
+            <div id="emoji-popup">
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('❤️')">❤️</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😂')">😂</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('🔥')">🔥</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('😭')">😭</button>
+                <button type="button" class="emoji-btn" onclick="sendOnlineEmoji('👏')">👏</button>
+            </div>
+        </div>
+    </div>
+</div>
+<audio id="remote-audio" autoplay playsinline></audio>
+
+<!-- TOP TURN + 10S TIMER PILL -->
+<div id="turn-status-pill">
+    <span class="dot" id="pill-dot" style="background:#3b82f6;"></span>
+    <span id="pill-txt">TURN: BLUE</span>
+    <span id="turn-timer-badge">10s</span>
+</div>
+
+<div id="ui-bar">
+    <div class="turn-title" id="you-label">YOU: BLUE</div>
+    <div class="turn-row">
+        <span class="dot" id="turn-dot" style="background: #3b82f6;"></span>
+        <span id="turn-txt">BLUE</span>
+    </div>
+    <div id="dice-result">Dice: -</div>
+    <button id="roll-btn">ROLL DICE</button>
+    <div id="msg">Syncing match...</div>
+</div>
+
+<div id="winner-banner">
+    <div id="winner-title">🏆 BLUE WINS! 🏆</div>
+    <div id="winner-sub">Random Online Match Over!</div>
+    <button class="end-btn" onclick="window.location.href='index.html'">RETURN TO DASHBOARD 🏠</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, push, onValue, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyC8cR6WMmZupaQ5f7LCbtsJFz_atiEHAkA",
+    authDomain: "d-ludo-online.firebaseapp.com",
+    databaseURL: "https://d-ludo-online-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "d-ludo-online",
+    storageBucket: "d-ludo-online.firebasestorage.app",
+    messagingSenderId: "119949893117",
+    appId: "1:119949893117:web:7a1ef3cc59951b6f088d94"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const urlParams = new URLSearchParams(window.location.search);
+const roomCode = urlParams.get('room') || '0000';
+const myTeam = (urlParams.get('team') || 'BLUE').toUpperCase();
+const botTeam = (urlParams.get('bot') || '').toUpperCase();
+const oppTeam = (myTeam === 'BLUE') ? 'GREEN' : 'BLUE';
+const turnList = ["BLUE", "GREEN"];
+
+document.getElementById('you-label').innerText = `YOU: ${myTeam}`;
+
+const eventsRef = ref(db, `random_rooms/${roomCode}/events`);
+const roomRef = ref(db, `random_rooms/${roomCode}`);
+
+let oppDisplayName = oppTeam;
+onValue(roomRef, (snap) => {
+    const d = snap.val();
+    if (d && d.players && d.players[oppTeam] && d.players[oppTeam].name) {
+        oppDisplayName = d.players[oppTeam].name;
+        document.getElementById('room-badge').innerText = `VS ${oppDisplayName}`;
+    }
+});
+
+// --- EMOJI PICKER TOGGLE ---
+window.toggleEmojiPicker = function(e) {
+    if (e) e.stopPropagation();
+    playSound(clickAudio);
+    const popup = document.getElementById('emoji-popup');
+    if (popup) popup.classList.toggle('open');
+};
+
+document.addEventListener('pointerdown', (e) => {
+    const wrap = document.getElementById('emoji-wrapper');
+    const popup = document.getElementById('emoji-popup');
+    if (wrap && popup && !wrap.contains(e.target)) {
+        popup.classList.remove('open');
+    }
+});
+
+// --- FIREBASE SERVER CLOCK SYNC ---
+let serverTimeOffset = 0;
+onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
+    serverTimeOffset = snap.val() || 0;
+});
+function getServerNow() {
+    return Date.now() + serverTimeOffset;
+}
+function runAtServerTime(targetServerTs, fn) {
+    const delay = Math.max(0, targetServerTs - getServerNow());
+    if (delay === 0) fn();
+    else setTimeout(fn, delay);
+}
+
+// --- AUDIO EFFECTS + AUTO UNLOCK ---
+const stepAudio = new Audio('step.mp3'); stepAudio.preload = 'auto';
+const sixAudio = new Audio('yeahboi.mp3'); sixAudio.preload = 'auto';
+const cutAudio = new Audio('cut.mp3'); cutAudio.preload = 'auto';
+const clickAudio = new Audio('click.mp3'); clickAudio.preload = 'auto';
+const niceAudio = new Audio('nice.mp3'); niceAudio.preload = 'auto';
+const winAudio = new Audio('finalcel.mp3'); winAudio.preload = 'auto';
+
+const allAudios = [stepAudio, sixAudio, cutAudio, clickAudio, niceAudio, winAudio];
+function unlockAllSounds() {
+    allAudios.forEach(a => {
+        a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+    });
+    window.removeEventListener('pointerdown', unlockAllSounds);
+}
+window.addEventListener('pointerdown', unlockAllSounds);
+
+function playSound(audio) {
+    try { audio.currentTime = 0; const p = audio.play(); if (p !== undefined) p.catch(() => {}); } catch(e) {}
+}
+
+function showFloatingReaction(emoji, senderTeam) {
+    const wrap = document.createElement('div');
+    wrap.className = 'floating-emoji-wrap';
+    wrap.innerHTML = `<div class="floating-emoji-icon">${emoji}</div><div class="floating-emoji-tag">${senderTeam}</div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1450);
+}
+
+window.sendOnlineEmoji = function(emoji) {
+    playSound(clickAudio);
+    const popup = document.getElementById('emoji-popup');
+    if (popup) popup.classList.remove('open');
+    publishScheduledEvent({ type: 'EMOJI', team: myTeam, emoji });
+};
+
+// --- 3D SCENE & PERSPECTIVE CAMERA ---
+const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+const TEAM_CAMERA_ANGLES = {
+    BLUE:   0,
+    RED:    -Math.PI / 2,
+    GREEN:  Math.PI,
+    YELLOW: Math.PI / 2
+};
+
+function fitBoardCamera() {
+    const aspect = window.innerWidth / window.innerHeight;
+    const isPortrait = aspect < 1;
+    camera.aspect = aspect;
+    camera.fov = isPortrait ? 48 : 36;
+    const targetSpan = isPortrait ? 19.6 : 18.4;
+    const fovRad = THREE.MathUtils.degToRad(camera.fov);
+    const vDist = (targetSpan / 2) / Math.tan(fovRad / 2);
+    const hDist = (targetSpan / 2) / (Math.tan(fovRad / 2) * aspect);
+    const dist = Math.max(vDist, hDist);
+
+    const theta = TEAM_CAMERA_ANGLES[myTeam] || 0;
+    const radius = dist * 0.57;
+    const camX = Math.sin(theta) * radius;
+    const camZ = Math.cos(theta) * radius;
+
+    camera.position.set(camX, dist * 0.82, camZ);
+    camera.lookAt(0, -0.4, 0);
+    camera.updateProjectionMatrix();
+}
+fitBoardCamera();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const sun = new THREE.DirectionalLight(0xffffff, 0.95);
+sun.position.set(10, 32, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.width = 2048;
+sun.shadow.mapSize.height = 2048;
+sun.shadow.camera.left = -12;
+sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12;
+sun.shadow.camera.bottom = -12;
+sun.shadow.bias = -0.0003;
+scene.add(sun);
+
+// --- REALISTIC CARVED WOOD + VINE & LEAF BORDER ---
+const C_RED = 0xef4444, C_GREEN = 0x22c55e, C_YELLOW = 0xeab308, C_BLUE = 0x3b82f6, C_WHITE = 0xffffff;
+
+function createWoodVineTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+
+    const woodGrad = ctx.createLinearGradient(0, 0, 0, 128);
+    woodGrad.addColorStop(0, '#3e1f0d');
+    woodGrad.addColorStop(0.5, '#5c2e14');
+    woodGrad.addColorStop(1, '#2b1408');
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(0, 0, 1024, 128);
+
+    ctx.strokeStyle = 'rgba(20, 8, 2, 0.35)';
+    ctx.lineWidth = 2;
+    for (let y = 4; y < 128; y += 6) {
+        ctx.beginPath();
+        for (let x = 0; x <= 1024; x += 32) {
+            const wy = y + Math.sin(x * 0.02 + y) * 2.5;
+            if (x === 0) ctx.moveTo(x, wy);
+            else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(217, 160, 54, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(4, 4, 1016, 120);
+
+    ctx.strokeStyle = '#1b4332';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 8) {
+        const y = 64 + Math.sin(x * 0.025) * 26;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#2d6a4f';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    function drawRealLeaf(lx, ly, angle, scale, shade) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        const leafGrad = ctx.createLinearGradient(0, 0, 42, 0);
+        leafGrad.addColorStop(0, shade === 1 ? '#1b4332' : '#2d6a4f');
+        leafGrad.addColorStop(0.6, shade === 1 ? '#40916c' : '#52b788');
+        leafGrad.addColorStop(1, '#74c69d');
+
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(14, -18, 32, -14, 46, 0);
+        ctx.bezierCurveTo(32, 14, 14, 18, 0, 0);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(183, 228, 199, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(40, 0);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    for (let x = 24; x < 1010; x += 44) {
+        const vy = 64 + Math.sin(x * 0.025) * 26;
+        const slope = Math.cos(x * 0.025) * 0.5;
+        drawRealLeaf(x, vy, slope - 0.75, 0.85, 1);
+        drawRealLeaf(x + 18, vy, slope + 0.75, 0.80, 2);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(2, 1);
+    return tex;
+}
+
+const woodVineTex = createWoodVineTexture();
+const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(16.8, 0.62, 16.8),
+    new THREE.MeshStandardMaterial({ map: woodVineTex, roughness: 0.45, metalness: 0.08 })
+);
+frame.position.y = -0.34;
+frame.receiveShadow = true;
+scene.add(frame);
+
+function createForestBorder() {
+    const forestGroup = new THREE.Group();
+
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    leafShape.bezierCurveTo(0.14, 0.14, 0.16, 0.36, 0, 0.52);
+    leafShape.bezierCurveTo(-0.16, 0.36, -0.14, 0.14, 0, 0);
+
+    const realLeafGeo = new THREE.ShapeGeometry(leafShape);
+    const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.45, side: THREE.DoubleSide });
+    const leafMidMat  = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.4, side: THREE.DoubleSide });
+    const leafFreshMat = new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.35, side: THREE.DoubleSide });
+    const stemMat     = new THREE.MeshStandardMaterial({ color: 0x143626, roughness: 0.6 });
+    const brassCornerMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.3, metalness: 0.65 });
+
+    const edge = 8.05;
+
+    const sideConfigs = [
+        { start: [-edge, 0.03, -edge], end: [ edge, 0.03, -edge], axis: 'x' },
+        { start: [-edge, 0.03,  edge], end: [ edge, 0.03,  edge], axis: 'x' },
+        { start: [-edge, 0.03, -edge], end: [-edge, 0.03,  edge], axis: 'z' },
+        { start: [ edge, 0.03, -edge], end: [ edge, 0.03,  edge], axis: 'z' }
+    ];
+
+    sideConfigs.forEach((sc, sIdx) => {
+        const pts = [];
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const pos = -edge + t * (edge * 2);
+            const wave = Math.sin(t * Math.PI * 5 + sIdx) * 0.16;
+            if (sc.axis === 'x') pts.push(new THREE.Vector3(pos, 0.03, sc.start[2] + wave));
+            else pts.push(new THREE.Vector3(sc.start[0] + wave, 0.03, pos));
+        }
+
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.045, 8, false);
+        const vineMesh = new THREE.Mesh(tubeGeo, stemMat);
+        forestGroup.add(vineMesh);
+
+        for (let k = 1; k < 24; k++) {
+            const t = k / 24;
+            const pt = curve.getPoint(t);
+            const tangent = curve.getTangent(t);
+            const baseAngle = Math.atan2(tangent.x, tangent.z);
+
+            [-1, 1].forEach((sideSign, idx) => {
+                const matPick = (k + idx) % 3 === 0 ? leafDarkMat : ((k + idx) % 2 === 0 ? leafMidMat : leafFreshMat);
+                const leaf = new THREE.Mesh(realLeafGeo, matPick);
+                leaf.position.set(pt.x, 0.045 + (idx * 0.008), pt.z);
+                leaf.rotation.x = -Math.PI / 2 + (sideSign * 0.18);
+                leaf.rotation.z = baseAngle + (sideSign * 0.85);
+                const s = 0.72 + ((k % 3) * 0.14);
+                leaf.scale.set(s, s, s);
+                forestGroup.add(leaf);
+            });
+        }
+    });
+
+    const corners = [[-edge, -edge], [edge, -edge], [edge, edge], [-edge, edge]];
+    corners.forEach(([cx, cz]) => {
+        const medallion = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.12, 24), brassCornerMat);
+        medallion.position.set(cx, 0.02, cz);
+        const innerGem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 16), leafDarkMat);
+        innerGem.position.set(cx, 0.025, cz);
+        forestGroup.add(medallion, innerGem);
+    });
+
+    scene.add(forestGroup);
+}
+createForestBorder();
+
+const boardPlate = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.54, 15.2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 }));
+boardPlate.position.y = -0.28; boardPlate.receiveShadow = true; scene.add(boardPlate);
+
+function makeCorner(cx, cz, colorHex) {
+    const group = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.55, 5.8), new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25 }));
+    box.position.set(cx, -0.25, cz); box.receiveShadow = true; group.add(box);
+    const island = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.57, 4.2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }));
+    island.position.set(cx, -0.24, cz); island.receiveShadow = true; group.add(island);
+    [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]].forEach(off => {
+        const pocket = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.58, 24), new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 }));
+        pocket.position.set(cx + off[0], -0.23, cz + off[1]); pocket.receiveShadow = true; group.add(pocket);
+    });
+    scene.add(group);
+}
+makeCorner(-4.4, -4.4, C_RED); makeCorner(4.4, -4.4, C_GREEN); makeCorner(4.4, 4.4, C_YELLOW); makeCorner(-4.4, 4.4, C_BLUE);
+
+const triGroup = new THREE.Group(), sz = 1.48;
+function buildTri(p1, p2, p3, colorHex) {
+    const shape = new THREE.Shape(); shape.moveTo(p1[0], p1[1]); shape.lineTo(p2[0], p2[1]); shape.lineTo(p3[0], p3[1]); shape.closePath();
+    const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.2 }));
+    mesh.rotation.x = Math.PI / 2; mesh.position.y = 0.04; mesh.receiveShadow = true; triGroup.add(mesh);
+}
+buildTri([0, 0], [-sz, -sz], [-sz, sz], C_RED); buildTri([0, 0], [-sz, -sz], [sz, -sz], C_GREEN);
+buildTri([0, 0], [sz, -sz], [sz, sz], C_YELLOW); buildTri([0, 0], [-sz, sz], [sz, sz], C_BLUE);
+scene.add(triGroup);
+
+const cellToCoord = (gx, gz) => [gx - 7, gz - 7];
+const GRID_PATH = [
+    [1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],
+    [8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],
+    [13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],
+    [6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]
+];
+const TRACK = GRID_PATH.map(g => cellToCoord(g[0], g[1]));
+const HOME_RUNS = {
+    RED: [[1,7],[2,7],[3,7],[4,7],[5,7]].map(g => cellToCoord(g[0], g[1])),
+    GREEN: [[7,1],[7,2],[7,3],[7,4],[7,5]].map(g => cellToCoord(g[0], g[1])),
+    YELLOW: [[13,7],[12,7],[11,7],[10,7],[9,7]].map(g => cellToCoord(g[0], g[1])),
+    BLUE: [[7,13],[7,12],[7,11],[7,10],[7,9]].map(g => cellToCoord(g[0], g[1]))
+};
+const HOME_SLOTS = {
+    RED: [[-0.9,-0.3],[-0.5,-0.3],[-0.9,0.3],[-0.5,0.3]],
+    GREEN: [[-0.3,-0.9],[0.3,-0.9],[-0.3,-0.5],[0.3,-0.5]],
+    YELLOW: [[0.5,-0.3],[0.9,-0.3],[0.5,0.3],[0.9,0.3]],
+    BLUE: [[-0.3,0.5],[0.3,0.5],[-0.3,0.9],[0.3,0.9]]
+};
+
+const tileGeo = new THREE.BoxGeometry(0.96, 0.56, 0.96);
+const tileEdgesGeo = new THREE.EdgesGeometry(tileGeo);
+const edgeLineMat = new THREE.LineBasicMaterial({ color: 0xd1d5db });
+function renderTile(pos, colorHex) {
+    const tile = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25 }));
+    tile.position.set(pos[0], -0.24, pos[1]); tile.receiveShadow = true;
+    tile.add(new THREE.LineSegments(tileEdgesGeo, edgeLineMat)); scene.add(tile);
+}
+TRACK.forEach((pos, idx) => {
+    let col = C_WHITE;
+    if (idx === 0) col = C_RED; else if (idx === 13) col = C_GREEN; else if (idx === 26) col = C_YELLOW; else if (idx === 39) col = C_BLUE;
+    else if (SAFE_INDEXES.includes(idx)) col = 0xfef08a;
+    renderTile(pos, col);
+});
+HOME_RUNS.RED.forEach(p => renderTile(p, C_RED));
+HOME_RUNS.YELLOW.forEach(p => renderTile(p, C_YELLOW));
+HOME_RUNS.GREEN.forEach(p => renderTile(p, C_GREEN));
+HOME_RUNS.BLUE.forEach(p => renderTile(p, C_BLUE));
+
+// --- SPAWN BLUE & GREEN PAWNS ---
+const TEAMS = {
+    RED:    { hex: C_RED,    startIdx: 0,  homeBase: [-4.4, -4.4] },
+    GREEN:  { hex: C_GREEN,  startIdx: 13, homeBase: [ 4.4, -4.4] },
+    YELLOW: { hex: C_YELLOW, startIdx: 26, homeBase: [ 4.4,  4.4] },
+    BLUE:   { hex: C_BLUE,   startIdx: 39, homeBase: [-4.4,  4.4] }
+};
+const offsets = [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]];
+const allPawns = [], clickableMeshes = [];
+
+turnList.forEach(tName => {
+    const tData = TEAMS[tName];
+    for (let i = 0; i < 4; i++) {
+        const group = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: tData.hex, roughness: 0.1, metalness: 0.35 });
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 0.2, 24), mat); skirt.position.y = 0.1; skirt.castShadow = true; group.add(skirt);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.58, 24), mat); body.position.y = 0.48; body.castShadow = true; group.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), mat); head.position.y = 0.88; head.castShadow = true; group.add(head);
+        const hitBox = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.5, 12), new THREE.MeshBasicMaterial({ visible: false }));
+        hitBox.position.y = 0.65; group.add(hitBox);
+
+        const bx = tData.homeBase[0] + offsets[i][0], bz = tData.homeBase[1] + offsets[i][1];
+        group.position.set(bx, 0.05, bz); scene.add(group);
+
+        const pawnObj = { team: tName, id: i, group, baseCoord: [bx, bz], state: "BASE", trackIdx: -1, stepCount: 0 };
+        [skirt, body, head, hitBox].forEach(m => { m.userData = pawnObj; clickableMeshes.push(m); });
+        allPawns.push(pawnObj);
+    }
+});
+
+function getPawnCoordinate(pawn, steps) {
+    if (steps <= 50) {
+        const actualTrackIdx = (TEAMS[pawn.team].startIdx + steps) % 52;
+        return { coord: TRACK[actualTrackIdx], trackIdx: actualTrackIdx };
+    } else if (steps <= 55) {
+        return { coord: HOME_RUNS[pawn.team][steps - 51], trackIdx: -1 };
+    } else {
+        const done = allPawns.filter(p => p.team === pawn.team && p.state === "FINISHED" && p !== pawn).length;
+        return { coord: HOME_SLOTS[pawn.team][Math.min(done, 3)], trackIdx: -1 };
+    }
+}
+
+const TILE_OFFSET_MAP = { 1: [[0,0]], 2: [[-0.2,-0.2],[0.2,0.2]], 3: [[-0.22,-0.22],[0.22,-0.22],[0,0.22]], 4: [[-0.22,-0.22],[0.22,-0.22],[-0.22,0.22],[0.22,0.22]] };
+
+function rearrangeHomeLaneTokens(team) {
+    const homePawns = allPawns.filter(p => p.team === team && p.state === "HOME_LANE");
+    const byStep = {};
+    homePawns.forEach(p => {
+        if (!byStep[p.stepCount]) byStep[p.stepCount] = [];
+        byStep[p.stepCount].push(p);
+    });
+    Object.keys(byStep).forEach(stepStr => {
+        const list = byStep[stepStr];
+        const stepNum = Number(stepStr);
+        const basePos = HOME_RUNS[team][stepNum - 51];
+        if (!basePos) return;
+        const offs = TILE_OFFSET_MAP[Math.min(list.length, 4)];
+        const sc = list.length > 1 ? 0.78 : 1.0;
+        list.forEach((p, idx) => {
+            const off = offs[idx % offs.length];
+            new TWEEN.Tween(p.group.position).to({ x: basePos[0] + off[0], z: basePos[1] + off[1] }, 120).start();
+            new TWEEN.Tween(p.group.scale).to({ x: sc, y: sc, z: sc }, 120).start();
+        });
+    });
+}
+
+function rearrangeTileTokens(trackIdx) {
+    if (trackIdx === -1) return;
+    const list = allPawns.filter(p => p.state === "TRACK" && p.trackIdx === trackIdx);
+    if (!list.length) return;
+    const basePos = TRACK[trackIdx], offs = TILE_OFFSET_MAP[Math.min(list.length, 4)], sc = list.length > 1 ? 0.82 : 1.0;
+    list.forEach((p, idx) => {
+        const off = offs[idx % offs.length];
+        new TWEEN.Tween(p.group.position).to({ x: basePos[0] + off[0], z: basePos[1] + off[1] }, 140).start();
+        new TWEEN.Tween(p.group.scale).to({ x: sc, y: sc, z: sc }, 140).start();
+    });
+}
+
+// --- 10-SECOND TURN AUTO-PLAY TIMER + SYNC ENGINE ---
+let currentTurn = 0;
+let rolledNumber = 0;
+let canPickToken = false;
+let isTokenMoving = false;
+let rollPending = false;
+let consecutiveSixes = 0;
+let matchEnded = false;
+const processedEventKeys = new Set();
+
+const rollBtn = document.getElementById('roll-btn');
+const msgEl = document.getElementById('msg');
+const turnTxt = document.getElementById('turn-txt');
+const turnDot = document.getElementById('turn-dot');
+const diceResult = document.getElementById('dice-result');
+const uiBar = document.getElementById('ui-bar');
+const pillDot = document.getElementById('pill-dot');
+const pillTxt = document.getElementById('pill-txt');
+const timerBadge = document.getElementById('turn-timer-badge');
+
+let turnSecondsLeft = 10;
+let turnTimerInterval = null;
+let botActionTimeout = null;
+
+function stopTurnTimers() {
+    if (turnTimerInterval) {
+        clearInterval(turnTimerInterval);
+        turnTimerInterval = null;
+    }
+    if (botActionTimeout) {
+        clearTimeout(botActionTimeout);
+        botActionTimeout = null;
+    }
+}
+
+function pickSmartPawn(validPawns) {
+    validPawns.sort((a, b) => {
+        if (a.state === "BASE" && b.state !== "BASE") return -1;
+        if (b.state === "BASE" && a.state !== "BASE") return 1;
+        return b.stepCount - a.stepCount;
+    });
+    return validPawns[0];
+}
+
+function triggerAutoPlayForTeam(team) {
+    if (matchEnded || rollPending || ludoDice.isRolling || isTokenMoving) return;
+
+    // Active player triggers their own timeout; BLUE triggers if opponent fails to act
+    const amAuthority = (team === myTeam) || (myTeam === 'BLUE');
+    if (!amAuthority) return;
+
+    if (canPickToken && team === myTeam) {
+        const valid = allPawns.filter(p => p.team === team && canPawnMove(p, rolledNumber));
+        if (valid.length > 0) {
+            canPickToken = false;
+            const chosen = pickSmartPawn(valid);
+            publishScheduledEvent({ type: 'MOVE', team: team, pawnId: chosen.id, dice: rolledNumber });
+        }
+    } else if (!canPickToken) {
+        rollPending = true;
+        rollBtn.disabled = true;
+        const fixedRoll = Math.floor(Math.random() * 6) + 1;
+        publishScheduledEvent({ type: 'ROLL', team: team, dice: fixedRoll });
+    }
+}
+
+function startTurnTimer(team) {
+    stopTurnTimers();
+    if (matchEnded) return;
+
+    turnSecondsLeft = 10;
+    if (timerBadge) {
+        timerBadge.innerText = "10s";
+        timerBadge.classList.remove('urgent');
+    }
+
+    if (botTeam && team === botTeam && myTeam === 'BLUE') {
+        botActionTimeout = setTimeout(() => {
+            triggerAutoPlayForTeam(team);
+        }, 1100);
+    }
+
+    turnTimerInterval = setInterval(() => {
+        if (matchEnded) {
+            stopTurnTimers();
+            return;
+        }
+        if (rollPending || ludoDice.isRolling || isTokenMoving) return;
+
+        turnSecondsLeft--;
+        if (timerBadge) {
+            timerBadge.innerText = `${Math.max(0, turnSecondsLeft)}s`;
+            timerBadge.classList.toggle('urgent', turnSecondsLeft <= 3);
+        }
+
+        if (turnSecondsLeft <= 0) {
+            stopTurnTimers();
+            triggerAutoPlayForTeam(team);
+        }
+    }, 1000);
+}
+
+const ludoDice = new LudoDice(scene, (val) => {
+    rollPending = false;
+    rolledNumber = val;
+    diceResult.innerText = `Dice: ${rolledNumber}`;
+
+    if (rolledNumber === 6) {
+        consecutiveSixes++;
+        if (consecutiveSixes >= 3) {
+            consecutiveSixes = 0;
+            msgEl.innerText = "3 Baar 6! Turn Pass!";
+            setTimeout(() => passTurn(false), 450);
+            return;
+        }
+        playSound(sixAudio);
+    } else {
+        consecutiveSixes = 0;
+    }
+
+    const activeTeam = turnList[currentTurn];
+
+    if (botTeam && activeTeam === botTeam && myTeam === 'BLUE') {
+        const botValid = allPawns.filter(p => p.team === botTeam && canPawnMove(p, rolledNumber));
+        if (botValid.length === 0) {
+            setTimeout(() => passTurn(false), 350);
+        } else {
+            const chosen = pickSmartPawn(botValid);
+            setTimeout(() => {
+                publishScheduledEvent({ type: 'MOVE', team: botTeam, pawnId: chosen.id, dice: rolledNumber });
+            }, 500);
+        }
+        return;
+    }
+
+    if (activeTeam !== myTeam) {
+        const activeValid = allPawns.filter(p => p.team === activeTeam && canPawnMove(p, rolledNumber));
+        if (activeValid.length === 0) {
+            setTimeout(() => passTurn(false), 350);
+        }
+        return;
+    }
+
+    const validPawns = allPawns.filter(p => p.team === myTeam && canPawnMove(p, rolledNumber));
+    if (validPawns.length === 0) {
+        msgEl.innerText = `Rolled ${rolledNumber}. No moves!`;
+        setTimeout(() => passTurn(false), 350);
+    } else if (validPawns.length === 1) {
+        msgEl.innerText = `Moving... (${rolledNumber})`;
+        publishScheduledEvent({ type: 'MOVE', team: myTeam, pawnId: validPawns[0].id, dice: rolledNumber });
+    } else {
+        msgEl.innerText = `Rolled ${rolledNumber}! Apni gitti chuno.`;
+        canPickToken = true;
+    }
+});
+
+function publishScheduledEvent(payload) {
+    const startAt = getServerNow() + 260;
+    const newRef = push(eventsRef);
+    set(newRef, { ...payload, startAt });
+}
+
+onChildAdded(eventsRef, (snap) => {
+    const key = snap.key;
+    if (processedEventKeys.has(key)) return;
+    processedEventKeys.add(key);
+
+    const ev = snap.val();
+    if (!ev) return;
+
+    if (ev.type === 'EMOJI') {
+        showFloatingReaction(ev.emoji, ev.team || 'PLAYER');
+        return;
+    }
+
+    if (ev.team && turnList.includes(ev.team)) {
+        const idx = turnList.indexOf(ev.team);
+        if (idx !== -1 && idx !== currentTurn) {
+            currentTurn = idx;
+            updateTurnDisplay(ev.team, false);
+        }
+    }
+
+    if (ev.type === 'ROLL') {
+        rollPending = true;
+        rollBtn.disabled = true;
+        diceResult.innerText = "Rolling...";
+        if (ev.team === myTeam) msgEl.innerText = "Rolling dice...";
+
+        runAtServerTime(ev.startAt, () => {
+            ludoDice.moveToTeam(ev.team);
+            ludoDice.roll(ev.team, ev.dice);
+        });
+    } else if (ev.type === 'MOVE') {
+        runAtServerTime(ev.startAt, () => {
+            const waitDice = () => {
+                if (ludoDice.isRolling) {
+                    setTimeout(waitDice, 30);
+                    return;
+                }
+                const targetPawn = allPawns.find(p => p.team === ev.team && p.id === ev.pawnId);
+                if (targetPawn) {
+                    executePawnMove(targetPawn, ev.dice);
+                }
+            };
+            waitDice();
+        });
+    }
+});
+
+function updateTurnDisplay(team, isBonus) {
+    if (!team || !TEAMS[team]) return;
+    const isMyTurn = (team === myTeam);
+    const hexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
+
+    if (pillDot) pillDot.style.background = hexStr;
+    if (pillTxt) pillTxt.innerText = isMyTurn ? `YOUR TURN (${team})` : `TURN: ${oppDisplayName}`;
+
+    uiBar.style.display = isMyTurn ? 'flex' : 'none';
+
+    if (isMyTurn) {
+        uiBar.style.borderColor = hexStr;
+        turnTxt.innerText = `${team} (YOU)`;
+        turnDot.style.background = hexStr;
+        rollBtn.style.background = hexStr;
+        rollBtn.disabled = false;
+        msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : "10s me ROLL DICE dabao!";
+    }
+
+    startTurnTimer(team);
+}
+
+function canPawnMove(pawn, roll) {
+    if (pawn.state === "FINISHED") return false;
+    if (pawn.state === "BASE") return roll === 6;
+    return (pawn.stepCount + roll) <= 56;
+}
+
+rollBtn.addEventListener('click', () => {
+    const activeTeam = turnList[currentTurn];
+    if (activeTeam !== myTeam || rollPending || ludoDice.isRolling || canPickToken || isTokenMoving) return;
+
+    playSound(clickAudio);
+    rollPending = true;
+    rollBtn.disabled = true;
+
+    const fixedRoll = Math.floor(Math.random() * 6) + 1;
+    publishScheduledEvent({ type: 'ROLL', team: myTeam, dice: fixedRoll });
+});
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+window.addEventListener('pointerdown', (e) => {
+    if (!canPickToken || isTokenMoving || turnList[currentTurn] !== myTeam) return;
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+
+    const hits = raycaster.intersectObjects(clickableMeshes);
+    if (hits.length > 0) {
+        const selected = hits[0].object.userData;
+        if (selected && selected.team === myTeam && canPawnMove(selected, rolledNumber)) {
+            playSound(clickAudio);
+            canPickToken = false;
+            publishScheduledEvent({ type: 'MOVE', team: myTeam, pawnId: selected.id, dice: rolledNumber });
+        }
+    }
+});
+
+function executePawnMove(pawn, diceVal) {
+    isTokenMoving = true;
+    canPickToken = false;
+    rollBtn.disabled = true;
+    pawn.group.position.y = 0.05;
+    const oldTrackIdx = pawn.trackIdx;
+
+    if (pawn.state === "BASE" && diceVal === 6) {
+        pawn.state = "TRACK";
+        pawn.stepCount = 0;
+        pawn.trackIdx = TEAMS[pawn.team].startIdx;
+        const startC = TRACK[pawn.trackIdx];
+        playSound(stepAudio);
+
+        new TWEEN.Tween(pawn.group.position)
+            .to({ x: startC[0], z: startC[1], y: 0.05 }, 200)
+            .easing(TWEEN.Easing.Back.Out)
+            .onComplete(() => {
+                checkCut(pawn);
+                rearrangeTileTokens(pawn.trackIdx);
+                rearrangeHomeLaneTokens(pawn.team);
+                isTokenMoving = false;
+                passTurn(true);
+            }).start();
+        return;
+    }
+
+    let hops = diceVal;
+    function hopStep() {
+        if (hops <= 0) {
+            let gotBonus = (diceVal === 6);
+            if (pawn.stepCount === 56) {
+                pawn.state = "FINISHED";
+                pawn.trackIdx = -1;
+                pawn.group.scale.set(0.85, 0.85, 0.85);
+                gotBonus = true;
+                const done = allPawns.filter(p => p.team === pawn.team && p.state === "FINISHED").length;
+                const slot = HOME_SLOTS[pawn.team][Math.min(done - 1, 3)];
+                new TWEEN.Tween(pawn.group.position).to({ x: slot[0], z: slot[1] }, 100).start();
+                if (done === 4) {
+                    matchEnded = true;
+                    stopTurnTimers();
+                    playSound(winAudio);
+                    rearrangeHomeLaneTokens(pawn.team);
+                    if (typeof window.showAdMobInterstitial === 'function') {
+                        setTimeout(() => window.showAdMobInterstitial(), 1000);
+                    }
+                    setTimeout(() => {
+                        if (window.showMatchEndPopup) {
+                            window.showMatchEndPopup(pawn.team);
+                        } else {
+                            document.getElementById('winner-title').innerText = `🏆 ${pawn.team} WINS! 🏆`;
+                            document.getElementById('winner-banner').style.display = 'block';
+                        }
+                    }, 600);
+                    return;
+                }
+                playSound(niceAudio);
+            } else if (pawn.stepCount >= 51) {
+                pawn.state = "HOME_LANE";
+                pawn.trackIdx = -1;
+            } else {
+                pawn.state = "TRACK";
+                if (checkCut(pawn)) gotBonus = true;
+            }
+
+            rearrangeTileTokens(oldTrackIdx);
+            if (pawn.trackIdx !== -1) rearrangeTileTokens(pawn.trackIdx);
+            rearrangeHomeLaneTokens(pawn.team);
+            isTokenMoving = false;
+            passTurn(gotBonus);
+            return;
+        }
+
+        pawn.stepCount++;
+        hops--;
+        playSound(stepAudio);
+        const nextInfo = getPawnCoordinate(pawn, pawn.stepCount);
+        pawn.trackIdx = nextInfo.trackIdx;
+
+        new TWEEN.Tween(pawn.group.position).to({ x: nextInfo.coord[0], z: nextInfo.coord[1] }, 95).start();
+        new TWEEN.Tween(pawn.group.position).to({ y: 1.0 }, 48).easing(TWEEN.Easing.Quadratic.Out)
+            .chain(new TWEEN.Tween(pawn.group.position).to({ y: 0.05 }, 47).easing(TWEEN.Easing.Quadratic.In).onComplete(hopStep))
+            .start();
+    }
+    hopStep();
+}
+
+function checkCut(activePawn) {
+    if (activePawn.trackIdx === -1 || SAFE_INDEXES.includes(activePawn.trackIdx)) return false;
+    let hasCut = false;
+    allPawns.forEach(other => {
+        if (other !== activePawn && other.team !== activePawn.team && other.state === "TRACK" && other.trackIdx === activePawn.trackIdx) {
+            playSound(cutAudio);
+            other.state = "BASE"; other.trackIdx = -1; other.stepCount = 0; other.group.scale.set(1,1,1);
+            new TWEEN.Tween(other.group.position).to({ x: other.baseCoord[0], z: other.baseCoord[1], y: 0.05 }, 250).start();
+            hasCut = true;
+        }
+    });
+    return hasCut;
+}
+
+function passTurn(extraRoll) {
+    if (!extraRoll) {
+        consecutiveSixes = 0;
+        currentTurn = (currentTurn + 1) % turnList.length;
+    }
+    const team = turnList[currentTurn];
+    updateTurnDisplay(team, extraRoll);
+    ludoDice.moveToTeam(team);
+}
+
+window.exitRandomMatch = function() {
+    if (confirm("Random Online match chhod kar wapas jana hai?")) {
+        stopTurnTimers();
+        window.location.href = 'index.html';
+    }
+};
+
+// =========================================================
+// HD VOICE CHAT + SPEAKER MUTE BUTTON
+// =========================================================
+let pc = null;
+let localStream = null;
+let isMicOn = false;
+let isSpeakerMuted = false;
+let makingOffer = false;
+let ignoreOffer = false;
+let voiceAudioCtx = null;
+let remoteGainNode = null;
+const isPolite = (myTeam !== 'BLUE');
+const pendingIceCandidates = [];
+
+const SPK_ON_HTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+const SPK_OFF_HTML = `<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
+
+const MIC_ON_HTML = `
+    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21h2v-3.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+    <span class="mic-waves"><span></span><span></span><span></span></span>
+`;
+const MIC_OFF_HTML = `<svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg>`;
+
+window.toggleSpeakerMute = function() {
+    isSpeakerMuted = !isSpeakerMuted;
+    const spkBtn = document.getElementById('speaker-btn');
+    if (spkBtn) {
+        spkBtn.classList.toggle('deafened', isSpeakerMuted);
+        spkBtn.innerHTML = isSpeakerMuted ? SPK_OFF_HTML : SPK_ON_HTML;
+    }
+    if (remoteGainNode) {
+        remoteGainNode.gain.value = isSpeakerMuted ? 0 : 1.35;
+    }
+    const remoteAudio = document.getElementById('remote-audio');
+    if (remoteAudio && !voiceAudioCtx) {
+        remoteAudio.muted = isSpeakerMuted;
+    }
+};
+
+const rtcConfig = {
+    iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        {
+            urls: [
+                'turn:free.expressturn.com:3478',
+                'turn:free.expressturn.com:3478?transport=tcp'
+            ],
+            username: '000000002110118367',
+            credential: 'cFaS4OeWE1qx9UoVgx/jo3Ym2Lw='
+        }
+    ],
+    iceCandidatePoolSize: 6,
+    bundlePolicy: 'max-bundle',
+    rtcpMuxPolicy: 'require'
+};
+
+const sigRef = ref(db, `random_rooms/${roomCode}/voiceSig`);
+const descRef = ref(db, `random_rooms/${roomCode}/voiceSig/desc`);
+const myIceRef = ref(db, `random_rooms/${roomCode}/voiceSig/ice_${myTeam}`);
+const oppIceRef = ref(db, `random_rooms/${roomCode}/voiceSig/ice_${oppTeam}`);
+const myReadyRef = ref(db, `random_rooms/${roomCode}/voiceSig/ready_${myTeam}`);
+const oppReadyRef = ref(db, `random_rooms/${roomCode}/voiceSig/ready_${oppTeam}`);
+
+function tuneOpusSdp(sdp) {
+    if (!sdp) return sdp;
+    return sdp.replace(
+        /(a=fmtp:111 [^\r\n]+)/g,
+        '$1;stereo=0;sprop-stereo=0;maxaveragebitrate=48000;useinbandfec=1;usedtx=0'
+    );
+}
+
+function attachRemoteStream(stream) {
+    const remoteAudio = document.getElementById('remote-audio');
+    if (!remoteAudio || remoteAudio.srcObject === stream) return;
+
+    remoteAudio.srcObject = stream;
+    remoteAudio.muted = isSpeakerMuted;
+    remoteAudio.volume = 1.0;
+
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+            if (!voiceAudioCtx) voiceAudioCtx = new AudioCtx();
+            if (voiceAudioCtx.state === 'suspended') voiceAudioCtx.resume().catch(() => {});
+            const source = voiceAudioCtx.createMediaStreamSource(stream);
+            const compressor = voiceAudioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -24;
+            compressor.knee.value = 20;
+            compressor.ratio.value = 4;
+            compressor.attack.value = 0.005;
+            compressor.release.value = 0.15;
+
+            remoteGainNode = voiceAudioCtx.createGain();
+            remoteGainNode.gain.value = isSpeakerMuted ? 0 : 1.35;
+
+            source.connect(compressor);
+            compressor.connect(remoteGainNode);
+            remoteGainNode.connect(voiceAudioCtx.destination);
+            remoteAudio.muted = true;
+        }
+    } catch (e) {}
+
+    remoteAudio.play().catch(() => {});
+}
+
+async function initPerfectVoiceChat() {
+    if (botTeam) return;
+    if (myTeam === 'BLUE') await set(sigRef, null);
+
+    pc = new RTCPeerConnection(rtcConfig);
+
+    pc.ontrack = (event) => {
+        const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+        attachRemoteStream(stream);
+    };
+
+    pc.onicecandidate = ({ candidate }) => {
+        if (candidate) push(myIceRef, candidate.toJSON());
+    };
+
+    pc.onnegotiationneeded = async () => {
+        try {
+            makingOffer = true;
+            const offer = await pc.createOffer();
+            offer.sdp = tuneOpusSdp(offer.sdp);
+            await pc.setLocalDescription(offer);
+            await set(descRef, {
+                from: myTeam,
+                description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
+                ts: Date.now()
+            });
+        } catch (err) {} finally { makingOffer = false; }
+    };
+
+    onValue(descRef, async (snap) => {
+        const data = snap.val();
+        if (!data || data.from === myTeam || !data.description) return;
+        const description = data.description;
+        const offerCollision = (description.type === 'offer') && (makingOffer || pc.signalingState !== 'stable');
+        ignoreOffer = !isPolite && offerCollision;
+        if (ignoreOffer) return;
+
+        try {
+            await pc.setRemoteDescription(new RTCSessionDescription(description));
+            while (pendingIceCandidates.length > 0) {
+                const cand = pendingIceCandidates.shift();
+                try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+            }
+            if (description.type === 'offer') {
+                const answer = await pc.createAnswer();
+                answer.sdp = tuneOpusSdp(answer.sdp);
+                await pc.setLocalDescription(answer);
+                await set(descRef, {
+                    from: myTeam,
+                    description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
+                    ts: Date.now()
+                });
+            }
+        } catch (err) {}
+    });
+
+    onChildAdded(oppIceRef, async (snap) => {
+        const cand = snap.val();
+        if (!cand) return;
+        if (pc.remoteDescription) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+        } else {
+            pendingIceCandidates.push(cand);
+        }
+    });
+
+    await set(myReadyRef, true);
+    onValue(oppReadyRef, (snap) => {
+        if (snap.val() && myTeam === 'BLUE' && pc.getTransceivers().length === 0) {
+            pc.addTransceiver('audio', { direction: 'sendrecv' });
+        }
+    });
+}
+initPerfectVoiceChat();
+
+window.toggleVoiceChat = async function() {
+    const micBtn = document.getElementById('mic-btn');
+    if (botTeam) {
+        isMicOn = !isMicOn;
+        micBtn.classList.toggle('muted', !isMicOn);
+        micBtn.innerHTML = isMicOn ? MIC_ON_HTML : MIC_OFF_HTML;
+        return;
+    }
+
+    try {
+        if (!localStream) {
+            localStream = await navigator.mediaDevices.getUserMedia({
+                audio: { sampleRate: 48000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            });
+            const audioTrack = localStream.getAudioTracks()[0];
+            const transceiver = pc.getTransceivers().find(t =>
+                (t.sender && (!t.sender.track || t.sender.track.kind === 'audio')) ||
+                (t.receiver && t.receiver.track && t.receiver.track.kind === 'audio')
+            );
+            if (transceiver) {
+                transceiver.direction = 'sendrecv';
+                await transceiver.sender.replaceTrack(audioTrack);
+            } else {
+                pc.addTrack(audioTrack, localStream);
+            }
+            isMicOn = true;
+            micBtn.classList.remove('muted');
+            micBtn.innerHTML = MIC_ON_HTML;
+        } else {
+            isMicOn = !isMicOn;
+            localStream.getAudioTracks().forEach(t => t.enabled = isMicOn);
+            micBtn.classList.toggle('muted', !isMicOn);
+            micBtn.innerHTML = isMicOn ? MIC_ON_HTML : MIC_OFF_HTML;
+        }
+    } catch (err) {
+        alert("Mic Error: " + (err.message || "Permission denied!"));
+    }
+};
+
+// --- RENDER LOOP ---
+window.addEventListener('resize', () => { fitBoardCamera(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+function animate(time) {
+    requestAnimationFrame(animate);
+    TWEEN.update(time);
+
+    const activeTeam = turnList[currentTurn];
+    allPawns.forEach(p => {
+        if (canPickToken && !isTokenMoving && activeTeam === myTeam && p.team === myTeam && canPawnMove(p, rolledNumber)) {
+            p.group.position.y = 0.22 + Math.abs(Math.sin(time * 0.008)) * 0.28;
+        } else if (!isTokenMoving && p.group.position.y > 0.06) {
+            p.group.position.y = 0.05;
+        }
+    });
+
+    renderer.render(scene, camera);
+}
+animate();
+
+// Start Match
+const firstTeam = turnList[0];
+ludoDice.moveToTeam(firstTeam);
+updateTurnDisplay(firstTeam, false);
+</script>
+
+<script src="match_victory.js"></script>
+<script src="coin_pot.js"></script>
+</body>
+</html>
