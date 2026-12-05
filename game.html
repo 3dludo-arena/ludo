@@ -1420,10 +1420,23 @@ function updateTurnDisplay(team, isBonus) {
 
     uiBar.className = '';
     uiBar.style.borderColor = '';
-    if (team === "RED") uiBar.classList.add('pos-red');
-    else if (team === "GREEN") uiBar.classList.add('pos-green');
-    else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
-    else if (team === "BLUE") uiBar.classList.add('pos-blue');
+    if (isAIMode) {
+        if (team === humanTeam) {
+            uiBar.classList.add('pos-blue'); // Human hamesha niche-baayein (Bottom-Left)
+        } else {
+            const botOrder = turnList.filter(t => t !== humanTeam);
+            const bIdx = botOrder.indexOf(team);
+            if (bIdx === 0) uiBar.classList.add('pos-green');       // Top-Right
+            else if (bIdx === 1) uiBar.classList.add('pos-red');    // Top-Left
+            else uiBar.classList.add('pos-yellow');                 // Bottom-Right
+        }
+        uiBar.style.borderColor = teamHexStr;
+    } else {
+        if (team === "RED") uiBar.classList.add('pos-red');
+        else if (team === "GREEN") uiBar.classList.add('pos-green');
+        else if (team === "YELLOW") uiBar.classList.add('pos-yellow');
+        else if (team === "BLUE") uiBar.classList.add('pos-blue');
+    }
 
     exitHomeBtn.style.borderColor = teamHexStr;
     exitHomeBtn.style.color = teamHexStr;

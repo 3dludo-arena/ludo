@@ -6,7 +6,6 @@
     <title>3D Ludo Arena - Main Home</title>
     <script src="capacitor.js"></script>
     <script src="profile_setup.js"></script>
-    <script src="match_setup_popup.js"></script>
     <script src="ads.js"></script>
 
     <style>
@@ -390,24 +389,95 @@
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(0,0,0,0.88); backdrop-filter: blur(10px);
             display: none; align-items: center; justify-content: center;
-            z-index: 100;
+            z-index: 2147483000;
         }
 
         .modal-card {
             background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-            padding: 22px 24px;
+            padding: 20px;
             border-radius: 22px;
             border: 2px solid rgba(255,255,255,0.18);
             box-shadow: 0 25px 60px rgba(0,0,0,0.85);
             width: 88%;
-            max-width: 340px;
+            max-width: 330px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
             text-align: center;
+            position: relative;
         }
 
-        .modal-title { font-size: 19px; font-weight: 900; color: #f8fafc; }
+        .modal-title { font-size: 18px; font-weight: 900; color: #f8fafc; }
+
+        /* COMPACT VS COMPUTER POPUP STYLES */
+        .bot-setup-card {
+            background: linear-gradient(180deg, #0f2952 0%, #071630 100%);
+            border: 2px solid #facc15;
+            padding: 14px;
+            gap: 10px;
+            max-width: 310px;
+        }
+        .bot-close-x {
+            position: absolute; top: 8px; right: 8px;
+            width: 26px; height: 26px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(15,23,42,0.9); color: #f87171;
+            font-size: 13px; font-weight: 900; cursor: pointer;
+        }
+        .bot-box-sec {
+            background: rgba(6, 18, 40, 0.85);
+            border: 1.5px solid #eab308;
+            border-radius: 14px;
+            padding: 9px 8px;
+        }
+        .bot-sec-label {
+            font-size: 11.5px; font-weight: 900;
+            color: #facc15; letter-spacing: 0.6px;
+            margin-bottom: 8px; text-transform: uppercase;
+        }
+        .compact-color-row {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+        .compact-color-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 2.5px solid rgba(255,255,255,0.45);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .compact-color-btn.selected {
+            transform: scale(1.15);
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.95);
+        }
+        .compact-color-btn.selected::after {
+            content: '✓';
+            color: #fff; font-size: 16px; font-weight: 900;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+        .compact-players-row {
+            display: flex; gap: 8px;
+        }
+        .compact-player-btn {
+            flex: 1; padding: 8px 6px; border-radius: 10px;
+            background: rgba(15, 35, 70, 0.9);
+            border: 1.5px solid rgba(255,255,255,0.2);
+            color: #cbd5e1; font-size: 11.5px; font-weight: 900;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .compact-player-btn.selected {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-color: #facc15; color: #ffffff;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+        }
+        .compact-play-btn {
+            width: 100%; padding: 10px; border: 2px solid #fef08a;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            color: #ffffff; font-size: 16px; font-weight: 900;
+            letter-spacing: 0.8px; cursor: pointer;
+            box-shadow: 0 5px 16px rgba(37, 99, 235, 0.65);
+        }
+        .compact-play-btn:active { transform: scale(0.97); }
 
         .avatar-picker { display: flex; justify-content: center; gap: 8px; }
         .avatar-choice {
@@ -562,6 +632,33 @@
         </div>
     </div>
 
+    <!-- COMPACT VS COMPUTER SETUP POPUP (TOKEN COLOR + 2P/4P + PLAY) -->
+    <div id="bot-color-modal" class="modal-overlay" onclick="if(event.target===this) closeBotColorPicker()">
+        <div class="modal-card bot-setup-card">
+            <button type="button" class="bot-close-x" onclick="closeBotColorPicker()">✕</button>
+
+            <div class="bot-box-sec">
+                <div class="bot-sec-label">SELECT TOKEN / COLOR</div>
+                <div class="compact-color-row">
+                    <button type="button" class="compact-color-btn selected" data-team="BLUE" style="background:#3b82f6;" onclick="selectBotTokenColor(this, 'BLUE')"></button>
+                    <button type="button" class="compact-color-btn" data-team="RED" style="background:#ef4444;" onclick="selectBotTokenColor(this, 'RED')"></button>
+                    <button type="button" class="compact-color-btn" data-team="GREEN" style="background:#22c55e;" onclick="selectBotTokenColor(this, 'GREEN')"></button>
+                    <button type="button" class="compact-color-btn" data-team="YELLOW" style="background:#eab308;" onclick="selectBotTokenColor(this, 'YELLOW')"></button>
+                </div>
+            </div>
+
+            <div class="bot-box-sec">
+                <div class="bot-sec-label">SELECT PLAYERS</div>
+                <div class="compact-players-row">
+                    <button type="button" class="compact-player-btn selected" data-players="2" onclick="selectBotPlayersCount(this, '2')">🟡 2 PLAYERS</button>
+                    <button type="button" class="compact-player-btn" data-players="4" onclick="selectBotPlayersCount(this, '4')">⚪ 4 PLAYERS</button>
+                </div>
+            </div>
+
+            <button type="button" class="compact-play-btn" onclick="confirmBotMatchPlay()">Play ▶</button>
+        </div>
+    </div>
+
     <!-- JOIN ROOM 4-DIGIT CODE POPUP -->
     <div id="join-code-modal" class="modal-overlay">
         <div class="modal-card" style="border-color: #38bdf8;">
@@ -652,15 +749,41 @@ function hideAllSplashes() {
 })();
 
 // --- VS COMPUTER TOKEN COLOR & PLAYERS POPUP ---
+let chosenBotTeam = 'BLUE';
+let chosenBotPlayers = '2'; // By default 2 Players selected
+
 function openBotColorPicker() {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
         alert("⚠️ Kam se kam 50 coins hone chahiye match lagane ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
         return;
     }
-    if (typeof window.openComputerSetupPopup === 'function') {
-        window.openComputerSetupPopup();
-    }
+    document.getElementById('bot-color-modal').style.display = 'flex';
+}
+
+function closeBotColorPicker() {
+    document.getElementById('bot-color-modal').style.display = 'none';
+}
+
+function selectBotTokenColor(el, team) {
+    chosenBotTeam = team;
+    document.querySelectorAll('.compact-color-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+}
+
+function selectBotPlayersCount(el, count) {
+    chosenBotPlayers = count;
+    document.querySelectorAll('.compact-player-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.innerHTML = b.innerHTML.replace('🟡', '⚪');
+    });
+    el.classList.add('selected');
+    el.innerHTML = el.innerHTML.replace('⚪', '🟡');
+}
+
+function confirmBotMatchPlay() {
+    closeBotColorPicker();
+    startPaidGame(`game.html?mode=ai&players=${chosenBotPlayers}&team=${chosenBotTeam}`);
 }
 
 // --- JOIN CODE POPUP HANDLERS ---
@@ -846,7 +969,7 @@ document.addEventListener('pointerdown', (e) => {
     }
 })();
 
-// 2. PROFILE STORAGE & ECONOMY (NEW PLAYER = 200 COINS, ENTRY = 50 COINS)
+// 2. PROFILE STORAGE & ECONOMY
 const PROFILE_KEY = "ludo_user_profile_v4";
 const DEFAULT_PROFILE = {
     name: "User",
@@ -915,7 +1038,7 @@ function startPaidGame(redirectUrl) {
     setTimeout(() => { window.location.href = redirectUrl; }, 120);
 }
 
-// --- 24-HOUR DAILY REWARD COUNTDOWN & POPUP GUARD ---
+// --- 24-HOUR DAILY REWARD COUNTDOWN ---
 const CLAIM_INTERVAL_MS = 24 * 60 * 60 * 1000;
 let dailyTimerInterval = null;
 
@@ -995,7 +1118,7 @@ function claimDailyReward() {
     alert("🎉 Daily Reward Claimed! +50 Coins added. Next reward in 24 hours!");
 }
 
-// 3. GOOGLE ADMOB REWARDED AD CONTROLLER (+100 FREE COINS)
+// 3. GOOGLE ADMOB REWARDED AD CONTROLLER
 function startWatchingAd() {
     const grantCoins = () => {
         try { niceAudio.play().catch(() => {}); } catch (e) {}
