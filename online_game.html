@@ -183,7 +183,6 @@
             100% { opacity: 0; transform: translate(-50%, -100px) scale(0.95); }
         }
 
-        /* Toast notification when a player leaves */
         #leave-toast {
             position: fixed;
             top: 106px;
@@ -202,7 +201,6 @@
             white-space: nowrap;
         }
 
-        /* Active Turn Pill shown for all 2/3/4 players */
         #turn-status-pill {
             position: fixed;
             top: 64px;
@@ -224,7 +222,6 @@
             white-space: nowrap;
         }
 
-        /* Compact Bottom-left Dice Box sitting cleanly above Ad Banner */
         #ui-bar {
             position: absolute; z-index: 20;
             bottom: 78px !important; left: 12px !important;
@@ -294,7 +291,7 @@
 </div>
 <div id="remote-audios-container"></div>
 
-<!-- TOP TURN INDICATOR FOR ALL PLAYERS -->
+<!-- TOP TURN INDICATOR -->
 <div id="turn-status-pill">
     <span class="dot" id="pill-dot" style="background:#3b82f6;"></span>
     <span id="pill-txt">TURN: BLUE</span>
@@ -350,6 +347,24 @@ if (!turnList.includes(myTeam) && VALID_TEAMS.includes(myTeam)) {
 if (turnList.length < 2) turnList = ["BLUE", "GREEN"];
 turnList = VALID_TEAMS.filter(t => turnList.includes(t));
 
+// HYBRID BOTS & 2V2 TEAM SUPPORT
+const botsParam = urlParams.get('bots') || '';
+const botTeamsSet = new Set(
+    botsParam.split(',').map(t => t.trim().toUpperCase()).filter(t => VALID_TEAMS.includes(t))
+);
+const isTeam2v2Mode = (urlParams.get('team2v2') === '1');
+const isHybridHost = (myTeam === turnList[0]);
+
+function isBotTeam(team) {
+    return botTeamsSet.has(team);
+}
+
+function areTeammates(teamA, teamB) {
+    if (teamA === teamB) return true;
+    if (!isTeam2v2Mode) return false;
+    return isBotTeam(teamA) === isBotTeam(teamB);
+}
+
 const leftTeams = new Set();
 const exitBadgesRendered = new Set();
 let matchEnded = false;
@@ -360,13 +375,11 @@ const eventsRef = ref(db, `rooms/${roomCode}/events`);
 const roomRef = ref(db, `rooms/${roomCode}`);
 const leftTeamsRef = ref(db, `rooms/${roomCode}/leftTeams`);
 
-// Auto-mark this player as exited if their app/tab disconnects unexpectedly
 try {
     const myLeftRef = ref(db, `rooms/${roomCode}/leftTeams/${myTeam}`);
     onDisconnect(myLeftRef).set(true);
 } catch (e) {}
 
-// --- EMOJI PICKER TOGGLE ---
 window.toggleEmojiPicker = function(e) {
     if (e) e.stopPropagation();
     playSound(clickAudio);
@@ -382,7 +395,6 @@ document.addEventListener('pointerdown', (e) => {
     }
 });
 
-// --- FIREBASE SERVER CLOCK SYNC ---
 let serverTimeOffset = 0;
 onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
     serverTimeOffset = snap.val() || 0;
@@ -396,7 +408,6 @@ function runAtServerTime(targetServerTs, fn) {
     else setTimeout(fn, delay);
 }
 
-// --- AUDIO EFFECTS + AUTO UNLOCK ---
 const stepAudio = new Audio('step.mp3'); stepAudio.preload = 'auto';
 const sixAudio = new Audio('yeahboi.mp3'); sixAudio.preload = 'auto';
 const cutAudio = new Audio('cut.mp3'); cutAudio.preload = 'auto';
@@ -440,17 +451,16 @@ window.sendOnlineEmoji = function(emoji) {
     publishScheduledEvent({ type: 'EMOJI', team: myTeam, emoji });
 };
 
-// --- 3D SCENE & PERSPECTIVE CAMERA ---
 const SAFE_INDEXES = [0, 8, 13, 21, 26, 34, 39, 47];
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
 
 const TEAM_CAMERA_ANGLES = {
-    BLUE:   0,                 // BLUE (-4.4, +4.4) -> Bottom-Left
-    RED:    -Math.PI / 2,      // RED (-4.4, -4.4) -> Bottom-Left
-    GREEN:  Math.PI,           // GREEN (+4.4, -4.4) -> Bottom-Left
-    YELLOW: Math.PI / 2        // YELLOW (+4.4, +4.4) -> Bottom-Left
+    BLUE:   0,
+    RED:    -Math.PI / 2,
+    GREEN:  Math.PI,
+    YELLOW: Math.PI / 2
 };
 
 function fitBoardCamera() {
@@ -496,7 +506,6 @@ sun.shadow.camera.bottom = -12;
 sun.shadow.bias = -0.0003;
 scene.add(sun);
 
-// --- REALISTIC CARVED WOOD + VINE & LEAF BORDER ---
 const C_RED = 0xef4444, C_GREEN = 0x22c55e, C_YELLOW = 0xeab308, C_BLUE = 0x3b82f6, C_WHITE = 0xffffff;
 
 function createWoodVineTexture() {
@@ -733,7 +742,6 @@ HOME_RUNS.YELLOW.forEach(p => renderTile(p, C_YELLOW));
 HOME_RUNS.GREEN.forEach(p => renderTile(p, C_GREEN));
 HOME_RUNS.BLUE.forEach(p => renderTile(p, C_BLUE));
 
-// --- ALL 4 TEAMS CONFIG ---
 const TEAMS = {
     RED:    { hex: C_RED,    startIdx: 0,  homeBase: [-4.4, -4.4] },
     GREEN:  { hex: C_GREEN,  startIdx: 13, homeBase: [ 4.4, -4.4] },
@@ -766,7 +774,6 @@ function spawnTeamPawns(tName) {
 
 turnList.forEach(tName => spawnTeamPawns(tName));
 
-// --- 3D "EXIT" STAMP OVER EXITED PLAYER'S HOME BASE ---
 function markTeamExitedOnBoard(exitedTeam) {
     if (!TEAMS[exitedTeam]) return;
     leftTeams.add(exitedTeam);
@@ -892,7 +899,7 @@ function rearrangeTileTokens(trackIdx) {
     });
 }
 
-// --- SIMULTANEOUS TIMESTAMP SYNC ENGINE (2 / 3 / 4 PLAYER SAFE) ---
+// --- SIMULTANEOUS TIMESTAMP SYNC ENGINE + TACTICAL BOT AI ---
 let currentTurn = 0;
 let rolledNumber = 0;
 let canPickToken = false;
@@ -912,6 +919,13 @@ const pillTxt = document.getElementById('pill-txt');
 onValue(roomRef, (snap) => {
     const data = snap.val();
     if (!data) return;
+
+    if (Array.isArray(data.botTeams)) {
+        data.botTeams.forEach(b => {
+            const u = String(b).toUpperCase();
+            if (VALID_TEAMS.includes(u)) botTeamsSet.add(u);
+        });
+    }
 
     const dbTeams = Array.isArray(data.activeTeams) && data.activeTeams.length >= 2
         ? data.activeTeams.filter(t => VALID_TEAMS.includes(t))
@@ -937,6 +951,26 @@ onChildAdded(leftTeamsRef, (snap) => {
     }
 });
 
+function pickSmartOnlineBotPawn(validPawns, roll) {
+    let best = validPawns[0], bestScore = -999999;
+    validPawns.forEach(pawn => {
+        let score = 0;
+        const nextSteps = pawn.stepCount + roll;
+        if (nextSteps === 56) score += 25000;
+        if (pawn.state === "BASE" && roll === 6) score += 14000;
+        const targetIdx = (nextSteps <= 50) ? (TEAMS[pawn.team].startIdx + nextSteps) % 52 : -1;
+        if (targetIdx !== -1 && !SAFE_INDEXES.includes(targetIdx)) {
+            const enemyHit = allPawns.some(o => !areTeammates(o.team, pawn.team) && o.state === "TRACK" && o.trackIdx === targetIdx);
+            if (enemyHit) score += 18000;
+        }
+        if (targetIdx !== -1 && SAFE_INDEXES.includes(targetIdx)) score += 4000;
+        if (nextSteps >= 51 && pawn.stepCount < 51) score += 8000;
+        score += nextSteps * 20;
+        if (score > bestScore) { bestScore = score; best = pawn; }
+    });
+    return best;
+}
+
 const ludoDice = new LudoDice(scene, (val) => {
     rollPending = false;
     rolledNumber = val;
@@ -955,6 +989,19 @@ const ludoDice = new LudoDice(scene, (val) => {
     }
 
     const activeTeam = turnList[currentTurn];
+
+    if (isBotTeam(activeTeam)) {
+        const botValid = allPawns.filter(p => p.team === activeTeam && canPawnMove(p, rolledNumber));
+        if (botValid.length === 0) {
+            setTimeout(() => passTurn(false), 380);
+        } else if (isHybridHost) {
+            setTimeout(() => {
+                const chosen = pickSmartOnlineBotPawn(botValid, rolledNumber);
+                publishScheduledEvent({ type: 'MOVE', team: activeTeam, pawnId: chosen.id, dice: rolledNumber });
+            }, 420);
+        }
+        return;
+    }
 
     if (activeTeam !== myTeam) {
         const activeValid = allPawns.filter(p => p.team === activeTeam && canPawnMove(p, rolledNumber));
@@ -1040,11 +1087,16 @@ onChildAdded(eventsRef, (snap) => {
 
 function updateTurnDisplay(team, isBonus) {
     if (!team || !TEAMS[team]) return;
-    const isMyTurn = (team === myTeam);
+    const isBot = isBotTeam(team);
+    const isMyTurn = (team === myTeam && !isBot);
     const hexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
 
     if (pillDot) pillDot.style.background = hexStr;
-    if (pillTxt) pillTxt.innerText = isMyTurn ? `YOUR TURN (${team})` : `TURN: ${team}`;
+    if (pillTxt) {
+        if (isBot) pillTxt.innerText = `🤖 COMPUTER TURN (${team})`;
+        else if (isMyTurn) pillTxt.innerText = `YOUR TURN (${team})`;
+        else pillTxt.innerText = isTeam2v2Mode ? `🛡️ TEAMMATE TURN (${team})` : `FRIEND TURN (${team})`;
+    }
 
     uiBar.style.display = isMyTurn ? 'flex' : 'none';
 
@@ -1055,6 +1107,16 @@ function updateTurnDisplay(team, isBonus) {
         rollBtn.style.background = hexStr;
         rollBtn.disabled = false;
         msgEl.innerText = isBonus ? "🎉 Bonus Turn! Roll karo!" : "Aapki baari! ROLL DICE dabao.";
+    }
+
+    if (isBot && isHybridHost && !matchEnded) {
+        setTimeout(() => {
+            if (turnList[currentTurn] === team && !rollPending && !ludoDice.isRolling && !isTokenMoving) {
+                rollPending = true;
+                const botRoll = Math.floor(Math.random() * 6) + 1;
+                publishScheduledEvent({ type: 'ROLL', team: team, dice: botRoll });
+            }
+        }, 650);
     }
 }
 
@@ -1146,7 +1208,10 @@ function executePawnMove(pawn, diceVal) {
                         if (window.showMatchEndPopup) {
                             window.showMatchEndPopup(pawn.team);
                         } else {
-                            document.getElementById('winner-title').innerText = `🏆 ${pawn.team} WINS! 🏆`;
+                            const winTitle = isTeam2v2Mode
+                                ? (isBotTeam(pawn.team) ? "🤖 COMPUTER TEAM WINS!" : "🏆 YOUR TEAM WINS! 🏆")
+                                : `🏆 ${pawn.team} WINS! 🏆`;
+                            document.getElementById('winner-title').innerText = winTitle;
                             document.getElementById('winner-banner').style.display = 'block';
                         }
                     }, 600);
@@ -1187,7 +1252,7 @@ function checkCut(activePawn) {
     if (activePawn.trackIdx === -1 || SAFE_INDEXES.includes(activePawn.trackIdx)) return false;
     let hasCut = false;
     allPawns.forEach(other => {
-        if (other !== activePawn && other.team !== activePawn.team && other.state === "TRACK" && other.trackIdx === activePawn.trackIdx) {
+        if (other !== activePawn && !areTeammates(other.team, activePawn.team) && other.state === "TRACK" && other.trackIdx === activePawn.trackIdx) {
             playSound(cutAudio);
             other.state = "BASE"; other.trackIdx = -1; other.stepCount = 0; other.group.scale.set(1,1,1);
             new TWEEN.Tween(other.group.position).to({ x: other.baseCoord[0], z: other.baseCoord[1], y: 0.05 }, 250).start();
@@ -1345,7 +1410,7 @@ function attachPeerRemoteStream(peerTeam, stream) {
 }
 
 function setupPeerConnection(peerTeam) {
-    if (peerTeam === myTeam || peers[peerTeam]) return;
+    if (peerTeam === myTeam || isBotTeam(peerTeam) || peers[peerTeam]) return;
 
     const pairKey = getPairKey(myTeam, peerTeam);
     const isInitiator = (myTeam < peerTeam);
@@ -1462,9 +1527,10 @@ function setupPeerConnection(peerTeam) {
 }
 
 function ensureMeshPeers() {
-    setVoiceBadge(`${turnList.length}P`);
+    const humanCount = turnList.filter(t => !isBotTeam(t)).length;
+    setVoiceBadge(botTeamsSet.size > 0 ? `${humanCount}F+${botTeamsSet.size}BOT` : `${turnList.length}P`);
     turnList.forEach(t => {
-        if (t !== myTeam) setupPeerConnection(t);
+        if (t !== myTeam && !isBotTeam(t)) setupPeerConnection(t);
     });
 }
 ensureMeshPeers();
@@ -1517,7 +1583,6 @@ window.toggleVoiceChat = async function() {
     }
 };
 
-// --- RENDER LOOP ---
 window.addEventListener('resize', () => { fitBoardCamera(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
 function animate(time) {
@@ -1537,7 +1602,6 @@ function animate(time) {
 }
 animate();
 
-// Start Match
 const firstTeam = turnList[0];
 ludoDice.moveToTeam(firstTeam);
 updateTurnDisplay(firstTeam, false);

@@ -630,9 +630,19 @@
                 </button>
             </div>
         </div>
+
+        <!-- 4. HYBRID FRIENDS + BOTS ARENA BOX -->
+        <div class="mode-card" style="border-color: rgba(250, 204, 21, 0.55);">
+            <div class="card-header-label">⚔️ Friends vs Computer Arena</div>
+            <div class="live-online-badge" style="background: rgba(250, 204, 21, 0.14); border-color: #facc15; color: #fef08a;">🛡️ 2v2 Team • 1v1vBot • 3 Friends vs Bot</div>
+            <button type="button" class="main-btn" style="background: linear-gradient(135deg, #f59e0b, #b45309); border: 1.5px solid rgba(255,255,255,0.28);" onclick="window.location.href='hybrid_lobby.html'">
+                <span>🤖 Friends + Bots Mode</span>
+                <span class="tag"><span class="coin-icon">C</span> 50 Coins</span>
+            </button>
+        </div>
     </div>
 
-    <!-- COMPACT VS COMPUTER SETUP POPUP (TOKEN COLOR + 2P/4P + PLAY) -->
+    <!-- COMPACT VS COMPUTER SETUP POPUP -->
     <div id="bot-color-modal" class="modal-overlay" onclick="if(event.target===this) closeBotColorPicker()">
         <div class="modal-card bot-setup-card">
             <button type="button" class="bot-close-x" onclick="closeBotColorPicker()">✕</button>
@@ -717,7 +727,6 @@
     </div>
 
 <script>
-// --- FAST & FAIL-SAFE SPLASH CONTROLLER ---
 function hideAllSplashes() {
     const studioSplash = document.getElementById('studio-splash');
     const brandSplash = document.getElementById('brand-splash');
@@ -748,9 +757,8 @@ function hideAllSplashes() {
     setTimeout(hideAllSplashes, 2800);
 })();
 
-// --- VS COMPUTER TOKEN COLOR & PLAYERS POPUP ---
 let chosenBotTeam = 'BLUE';
-let chosenBotPlayers = '2'; // By default 2 Players selected
+let chosenBotPlayers = '2';
 
 function openBotColorPicker() {
     const data = getProfile();
@@ -786,7 +794,6 @@ function confirmBotMatchPlay() {
     startPaidGame(`game.html?mode=ai&players=${chosenBotPlayers}&team=${chosenBotTeam}`);
 }
 
-// --- JOIN CODE POPUP HANDLERS ---
 function openJoinCodeModal() {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
@@ -813,7 +820,6 @@ function submitJoinRoomCode() {
     startPaidGame(`waiting.html?mode=join&room=${code}`);
 }
 
-// --- AUDIO FX ---
 const clickAudio = new Audio('click.mp3'); clickAudio.preload = 'auto';
 const niceAudio = new Audio('nice.mp3'); niceAudio.preload = 'auto';
 
@@ -830,7 +836,6 @@ document.addEventListener('pointerdown', (e) => {
     if (target) playClickSound();
 });
 
-// 1. THREE.JS 3D LOGO
 (function init3DLogo() {
     const canvas = document.getElementById('logo-3d-canvas');
     const fallbackTitle = document.getElementById('logo-fallback-title');
@@ -969,7 +974,6 @@ document.addEventListener('pointerdown', (e) => {
     }
 })();
 
-// 2. PROFILE STORAGE & ECONOMY
 const PROFILE_KEY = "ludo_user_profile_v4";
 const DEFAULT_PROFILE = {
     name: "User",
@@ -1038,7 +1042,6 @@ function startPaidGame(redirectUrl) {
     setTimeout(() => { window.location.href = redirectUrl; }, 120);
 }
 
-// --- 24-HOUR DAILY REWARD COUNTDOWN ---
 const CLAIM_INTERVAL_MS = 24 * 60 * 60 * 1000;
 let dailyTimerInterval = null;
 
@@ -1118,7 +1121,6 @@ function claimDailyReward() {
     alert("🎉 Daily Reward Claimed! +50 Coins added. Next reward in 24 hours!");
 }
 
-// 3. GOOGLE ADMOB REWARDED AD CONTROLLER
 function startWatchingAd() {
     const grantCoins = () => {
         try { niceAudio.play().catch(() => {}); } catch (e) {}
@@ -1136,7 +1138,6 @@ function startWatchingAd() {
     }
 }
 
-// PROFILE EDIT MODAL
 function openProfileModal() {
     const saved = getProfile();
     document.getElementById('edit-player-name').value = saved.name;
