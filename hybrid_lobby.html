@@ -1,598 +1,488 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="ads.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>3D Ludo - Friends & Bots Arena</title>
-    <script src="capacitor.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            width: 100%; min-height: 100vh;
-            background: radial-gradient(circle at top, #1e3a8a 0%, #09132e 60%, #030712 100%);
-            font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff;
-            display: flex; flex-direction: column; align-items: center;
-            user-select: none; overflow-x: hidden;
-            padding: 12px 14px 76px 14px;
-        }
-        .wrap {
-            width: 100%; max-width: 430px;
-            display: flex; flex-direction: column; gap: 11px;
-        }
-        .top-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            background: rgba(15, 23, 42, 0.92); padding: 9px 12px;
-            border-radius: 16px; border: 1.5px solid rgba(250, 204, 21, 0.35);
-        }
-        .back-btn {
-            background: rgba(30, 41, 59, 0.95); border: 1px solid rgba(255,255,255,0.2);
-            color: #fff; padding: 6px 12px; border-radius: 10px;
-            font-size: 12px; font-weight: 800; cursor: pointer;
-        }
-        .page-title {
-            font-size: 15px; font-weight: 900; color: #facc15; letter-spacing: 0.6px;
-        }
-        .wallet-pill {
-            background: rgba(0,0,0,0.55); border: 1px solid rgba(250,204,21,0.45);
-            padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 900; color: #fef08a;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>3D Ludo - Friends & Bots Arena</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-        .section-card {
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-            border: 1.5px solid rgba(255,255,255,0.14);
-            border-radius: 20px; padding: 13px;
-            box-shadow: 0 14px 35px rgba(0,0,0,0.6);
-            display: flex; flex-direction: column; gap: 8px;
-        }
-        .sec-head {
-            font-size: 11px; font-weight: 800; color: #94a3b8;
-            text-transform: uppercase; letter-spacing: 1.3px; text-align: center;
-        }
+  body {
+    background: radial-gradient(circle at top, #0f1c3f 0%, #060b19 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 12px 90px;
+    overflow-x: hidden;
+  }
 
-        .mode-option {
-            background: rgba(15, 23, 42, 0.9);
-            border: 2px solid rgba(255,255,255,0.14);
-            border-radius: 14px; padding: 10px 12px;
-            display: flex; align-items: center; justify-content: space-between;
-            cursor: pointer; transition: all 0.16s ease; text-align: left; color: #fff;
-        }
-        .mode-option:disabled { opacity: 0.6; cursor: not-allowed; }
-        .mode-option.selected {
-            border-color: #facc15;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(15, 23, 42, 0.95));
-            box-shadow: 0 0 16px rgba(250, 204, 21, 0.28);
-        }
-        .mode-left { display: flex; flex-direction: column; gap: 2px; }
-        .mode-name { font-size: 13.5px; font-weight: 900; color: #f8fafc; }
-        .mode-desc { font-size: 10.5px; color: #94a3b8; font-weight: 600; }
-        .mode-badge {
-            font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 10px;
-            white-space: nowrap; flex-shrink: 0;
-        }
+  .container {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
 
-        /* INLINE CODE GENERATOR BOX */
-        .code-gen-box {
-            background: rgba(2, 6, 23, 0.78);
-            border: 1.5px solid rgba(250, 204, 21, 0.45);
-            border-radius: 16px; padding: 12px;
-            display: flex; flex-direction: column; align-items: center; gap: 8px;
-            text-align: center;
-        }
-        .gen-btn {
-            width: 100%; padding: 12px; border: none; border-radius: 13px;
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
-            color: #fff; font-size: 14.5px; font-weight: 900; letter-spacing: 0.4px;
-            cursor: pointer; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-        }
-        .gen-btn:active { transform: scale(0.98); }
+  /* Top Header Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(20, 30, 58, 0.9);
+    border: 1px solid rgba(255, 193, 7, 0.35);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
 
-        .generated-row {
-            display: none; width: 100%;
-            flex-direction: column; align-items: center; gap: 8px;
-        }
-        .code-pill-row {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-        }
-        .code-digits {
-            background: #020617; border: 2px solid #facc15;
-            color: #facc15; font-size: 24px; font-weight: 900; letter-spacing: 5px;
-            padding: 4px 14px; border-radius: 11px;
-        }
-        .icon-btn {
-            border: none; border-radius: 10px; padding: 8px 11px;
-            font-size: 12px; font-weight: 800; color: #fff; cursor: pointer;
-        }
+  .back-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
 
-        /* LIVE SLOTS INSIDE SAME PAGE */
-        .slots-grid {
-            display: none; width: 100%;
-            grid-template-columns: repeat(2, 1fr); gap: 8px;
-            margin-top: 4px;
-        }
-        .seat-card {
-            background: rgba(15, 23, 42, 0.92); border: 1.5px dashed rgba(148,163,184,0.45);
-            border-radius: 13px; padding: 8px 6px;
-            display: flex; align-items: center; gap: 8px; text-align: left;
-        }
-        .seat-card.filled { border-style: solid; }
-        .seat-card.bot-seat { border-style: solid; border-color: #a855f7; background: rgba(88, 28, 135, 0.25); }
-        .seat-av {
-            width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-            background: rgba(255,255,255,0.08);
-            display: flex; align-items: center; justify-content: center; font-size: 19px;
-        }
-        .seat-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-        .seat-name { font-size: 11.5px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .seat-role {
-            font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
-            text-transform: uppercase; width: fit-content;
-        }
+  .title-badge {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffca28;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
 
-        .start-match-btn {
-            width: 100%; padding: 13px; border: none; border-radius: 14px;
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
-            display: none;
-        }
-        .start-match-btn:disabled { background: #475569; box-shadow: none; cursor: not-allowed; }
+  .coin-pill {
+    background: rgba(255, 193, 7, 0.15);
+    border: 1px solid #ffca28;
+    color: #ffd54f;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
 
-        /* JOIN FRIEND CODE BOX */
-        .join-row { display: flex; gap: 8px; }
-        .join-input {
-            flex: 1; background: #020617; border: 2px solid #38bdf8;
-            border-radius: 12px; color: #facc15; font-size: 20px; font-weight: 900;
-            letter-spacing: 6px; text-align: center; padding: 8px; outline: none;
-        }
-        .join-btn {
-            padding: 0 18px; border: none; border-radius: 12px;
-            background: linear-gradient(135deg, #0ea5e9, #2563eb);
-            color: #fff; font-size: 14px; font-weight: 900; cursor: pointer;
-        }
-    </style>
+  /* Main Mode Card */
+  .card {
+    background: rgba(16, 25, 48, 0.92);
+    border: 1px solid rgba(100, 149, 237, 0.25);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .section-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #90caf9;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .mode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mode-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mode-item.active {
+    background: rgba(255, 193, 7, 0.1);
+    border-color: #ffca28;
+    box-shadow: 0 0 14px rgba(255, 193, 7, 0.22);
+  }
+
+  .mode-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mode-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+
+  .mode-desc {
+    font-size: 11.5px;
+    color: #9eb3d6;
+    line-height: 1.3;
+  }
+
+  .mode-tag {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  .tag-gold { background: #ffb300; color: #111; }
+  .tag-green { background: #00c853; color: #fff; }
+  .tag-purple { background: #9c27b0; color: #fff; }
+  .tag-blue { background: #29b6f6; color: #111; }
+
+  /* Generate Code Box */
+  .generate-box {
+    margin-top: 14px;
+    background: rgba(255, 160, 0, 0.08);
+    border: 1px solid rgba(255, 193, 7, 0.35);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .generate-hint {
+    font-size: 12px;
+    color: #ffe082;
+    font-weight: 600;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+
+  .btn-generate {
+    width: 100%;
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(245, 124, 0, 0.4);
+  }
+
+  .btn-generate:active {
+    transform: scale(0.98);
+  }
+
+  .cost-badge {
+    background: rgba(0, 0, 0, 0.28);
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Generated Code Display */
+  .room-created-box {
+    display: none;
+    margin-top: 12px;
+    background: rgba(0, 200, 83, 0.12);
+    border: 1.5px dashed #00e676;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .code-display {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: #00e676;
+    margin: 6px 0 10px;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sub {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-copy { background: #263238; color: #fff; border: 1px solid #546e7a; }
+  .btn-start { background: #00c853; color: #fff; }
+
+  /* Join Box - 100% Mobile Responsive Fix */
+  .join-card {
+    background: rgba(16, 25, 48, 0.92);
+    border: 1px solid rgba(41, 182, 246, 0.35);
+    border-radius: 18px;
+    padding: 14px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .join-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .join-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    background: #070d1d;
+    border: 2px solid #29b6f6;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    text-align: center;
+    padding: 12px 8px;
+    outline: none;
+    text-transform: uppercase;
+  }
+
+  .join-input::placeholder {
+    color: #546e7a;
+    letter-spacing: 4px;
+  }
+
+  .btn-join {
+    flex: 0 0 auto;
+    background: linear-gradient(135deg, #29b6f6, #0288d1);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .btn-join:active {
+    transform: scale(0.97);
+  }
+
+  /* Extra Small Screens (<= 380px) */
+  @media (max-width: 380px) {
+    .join-row {
+      gap: 6px;
+    }
+    .join-input {
+      font-size: 17px;
+      letter-spacing: 4px;
+      padding: 10px 6px;
+    }
+    .btn-join {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .btn-generate {
+      font-size: 14px;
+      padding: 12px 10px;
+    }
+  }
+</style>
 </head>
 <body>
 
-<div class="wrap">
-    <div class="top-bar">
-        <button class="back-btn" onclick="handleBack()">← Back</button>
-        <div class="page-title">⚔️ FRIENDS & BOTS</div>
-        <div class="wallet-pill">🪙 <span id="wallet-coins">200</span></div>
-    </div>
+<div class="container">
+  <!-- Header -->
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">← Back</a>
+    <div class="title-badge">⚔️ FRIENDS & BOTS</div>
+    <div class="coin-pill">🪙 <span id="coinBalance">250</span></div>
+  </div>
 
-    <!-- ALL MODES + INLINE CODE GENERATOR ON SAME PAGE -->
-    <div class="section-card">
-        <div class="sec-head">1. Select Match Mode</div>
+  <!-- Mode Selection -->
+  <div class="card">
+    <div class="section-label">1. Select Match Mode</div>
 
-        <!-- 1st: 2 Friends vs 2 Computers -->
-        <button type="button" class="mode-option selected" data-preset="2v2_bot" onclick="selectPreset(this, '2v2_bot')">
-            <div class="mode-left">
-                <span class="mode-name">🛡️ 2 Friends vs 2 Computers</span>
-                <span class="mode-desc">You + 1 Friend (Same Team) vs 2 AI Bots</span>
-            </div>
-            <span class="mode-badge" style="background:#f59e0b;color:#000;">TEAM 2v2</span>
-        </button>
-
-        <!-- 2nd: 1 Player vs 2nd Player vs Computer -->
-        <button type="button" class="mode-option" data-preset="1v1v1_bot" onclick="selectPreset(this, '1v1v1_bot')">
-            <div class="mode-left">
-                <span class="mode-name">⚡ 1 Player vs 2nd Player vs Computer</span>
-                <span class="mode-desc">2 Friends + 1 AI Bot (3 Players FFA)</span>
-            </div>
-            <span class="mode-badge" style="background:#10b981;color:#fff;">2F + 1 BOT</span>
-        </button>
-
-        <!-- 3rd: 1 Player vs 2nd Player vs Computer vs Computer -->
-        <button type="button" class="mode-option" data-preset="1v1v2_bot" onclick="selectPreset(this, '1v1v2_bot')">
-            <div class="mode-left">
-                <span class="mode-name">🔥 1P vs 2nd P vs Comp vs Comp</span>
-                <span class="mode-desc">2 Friends + 2 AI Bots (4 Players FFA)</span>
-            </div>
-            <span class="mode-badge" style="background:#a855f7;color:#fff;">2F + 2 BOTS</span>
-        </button>
-
-        <!-- 4th: 1v1v1 vs Computer -->
-        <button type="button" class="mode-option" data-preset="3f_1bot" onclick="selectPreset(this, '3f_1bot')">
-            <div class="mode-left">
-                <span class="mode-name">👑 1v1v1 vs Computer</span>
-                <span class="mode-desc">3 Friends + 1 AI Bot (4 Players FFA)</span>
-            </div>
-            <span class="mode-badge" style="background:#38bdf8;color:#0f172a;">3F + 1 BOT</span>
-        </button>
-
-        <!-- INLINE CODE GENERATOR SECTION -->
-        <div class="code-gen-box">
-            <div style="font-size:11.5px; font-weight:800; color:#fef08a;" id="gen-hint-text">
-                Generate Team Code & share with 1 friend to join your team!
-            </div>
-
-            <button type="button" class="gen-btn" id="generate-code-btn" onclick="createHybridRoom()">
-                <span>🔑 Generate Team Code</span>
-                <span style="font-size:11px; background:rgba(0,0,0,0.35); padding:3px 8px; border-radius:10px;">-50 🪙</span>
-            </button>
-
-            <!-- GENERATED CODE + LIVE SLOTS APPEAR RIGHT HERE ON SAME PAGE -->
-            <div class="generated-row" id="generated-code-panel">
-                <div class="code-pill-row">
-                    <span class="code-digits" id="lobby-room-code">----</span>
-                    <button type="button" class="icon-btn" style="background:#2563eb;" onclick="copyLobbyCode()">📋 Copy</button>
-                    <button type="button" class="icon-btn" style="background:#22c55e;" onclick="shareLobbyWhatsApp()">💬 Send</button>
-                </div>
-
-                <div class="slots-grid" id="lobby-slots-grid"></div>
-
-                <div id="lobby-status" style="font-size:12px; font-weight:800; color:#38bdf8;">
-                    ⏳ Waiting for friend to join...
-                </div>
-
-                <button type="button" class="start-match-btn" id="start-hybrid-btn" onclick="launchHybridMatch()">
-                    START MATCH 🚀
-                </button>
-            </div>
+    <div class="mode-list" id="modeList">
+      <div class="mode-item active" data-mode="team2v2" data-hint="Generate Team Code & share with 1 friend to join your team!" data-btn="Generate Team Code">
+        <div class="mode-info">
+          <div class="mode-title">🛡️ 2 Friends vs 2 Computers</div>
+          <div class="mode-desc">You + 1 Friend (Same Team) vs 2 AI Bots</div>
         </div>
+        <span class="mode-tag tag-gold">TEAM 2v2</span>
+      </div>
+
+      <div class="mode-item" data-mode="2f1b" data-hint="Generate Room Code & invite 1 friend (2 Friends + 1 Computer)" data-btn="Generate Room Code">
+        <div class="mode-info">
+          <div class="mode-title">⚡ 1 Player vs 2nd Player vs Computer</div>
+          <div class="mode-desc">2 Friends + 1 AI Bot (3 Players FFA)</div>
+        </div>
+        <span class="mode-tag tag-green">2F + 1 BOT</span>
+      </div>
+
+      <div class="mode-item" data-mode="2f2b" data-hint="Generate Room Code & invite 1 friend (2 Friends + 2 Computers)" data-btn="Generate Room Code">
+        <div class="mode-info">
+          <div class="mode-title">🔥 1P vs 2nd P vs Comp vs Comp</div>
+          <div class="mode-desc">2 Friends + 2 AI Bots (4 Players FFA)</div>
+        </div>
+        <span class="mode-tag tag-purple">2F + 2 BOTS</span>
+      </div>
+
+      <div class="mode-item" data-mode="3f1b" data-hint="Generate Room Code & invite 2 friends (3 Friends + 1 Computer)" data-btn="Generate Room Code">
+        <div class="mode-info">
+          <div class="mode-title">👑 1v1v1 vs Computer</div>
+          <div class="mode-desc">3 Friends + 1 AI Bot (4 Players FFA)</div>
+        </div>
+        <span class="mode-tag tag-blue">3F + 1 BOT</span>
+      </div>
     </div>
 
-    <!-- JOIN WITH FRIEND'S CODE SECTION -->
-    <div class="section-card" id="join-section-card" style="border-color: rgba(56, 189, 248, 0.45);">
-        <div class="sec-head">2. Or Enter Friend's Code to Join</div>
-        <div class="join-row">
-            <input type="tel" id="friend-code-input" class="join-input" maxlength="4" placeholder="1234" inputmode="numeric">
-            <button type="button" class="join-btn" onclick="joinHybridRoom()">JOIN 🚀</button>
+    <!-- Generate Section -->
+    <div class="generate-box">
+      <div class="generate-hint" id="modeHint">Generate Team Code & share with 1 friend to join your team!</div>
+      <button class="btn-generate" id="generateBtn" onclick="createHybridRoom()">
+        <span>🔑 <span id="btnLabel">Generate Team Code</span></span>
+        <span class="cost-badge">-50 🪙</span>
+      </button>
+
+      <div class="room-created-box" id="roomCreatedBox">
+        <div style="font-size: 12px; color: #b9f6ca;">Share this code with your friend:</div>
+        <div class="code-display" id="generatedCodeText">----</div>
+        <div class="action-row">
+          <button class="btn-sub btn-copy" onclick="copyRoomCode()">📋 Copy Code</button>
+          <button class="btn-sub btn-start" onclick="enterLobbyRoom()">Start Match ▶</button>
         </div>
+      </div>
     </div>
+  </div>
+
+  <!-- Join Section -->
+  <div class="join-card">
+    <div class="section-label">2. Or Enter Friend's Code to Join</div>
+    <div class="join-row">
+      <input type="text" id="joinCodeInput" class="join-input" maxlength="6" placeholder="1234" autocomplete="off">
+      <button class="btn-join" onclick="joinHybridRoom()">
+        <span>JOIN</span>
+        <span>🚀</span>
+      </button>
+    </div>
+  </div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, set, get, update, onValue, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+<script src="ads.js"></script>
+<script>
+  let selectedMode = 'team2v2';
+  let createdRoomCode = '';
+  const ENTRY_FEE = 50;
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC8cR6WMmZupaQ5f7LCbtsJFz_atiEHAkA",
-    authDomain: "d-ludo-online.firebaseapp.com",
-    databaseURL: "https://d-ludo-online-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "d-ludo-online",
-    storageBucket: "d-ludo-online.firebasestorage.app",
-    messagingSenderId: "119949893117",
-    appId: "1:119949893117:web:7a1ef3cc59951b6f088d94"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-
-const PROFILE_KEY = "ludo_user_profile_v4";
-let myProfile = { name: "Player", avatar: "🧑‍🎤", coins: 200 };
-try {
-    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-    if (saved) myProfile = { ...myProfile, ...saved };
-} catch (e) {}
-
-document.getElementById('wallet-coins').innerText = Number(myProfile.coins || 0);
-
-const myClientId = sessionStorage.getItem("ludo_client_id") || ("u_" + Math.random().toString(36).slice(2, 10));
-sessionStorage.setItem("ludo_client_id", myClientId);
-
-const PRESETS = {
-    "2v2_bot": {
-        title: "2 Friends vs 2 Computers (Team 2v2)",
-        btnText: "🔑 Generate Team Code",
-        hint: "Generate Team Code & share with 1 friend to join your team!",
-        humanTeams: ["BLUE", "YELLOW"],
-        botTeams: ["RED", "GREEN"],
-        allTeams: ["BLUE", "RED", "YELLOW", "GREEN"],
-        isTeam2v2: true
-    },
-    "1v1v1_bot": {
-        title: "1 Player vs 2nd Player vs Computer",
-        btnText: "🔑 Generate Room Code",
-        hint: "Generate Code & invite 1 friend (2 Friends + 1 Computer)",
-        humanTeams: ["BLUE", "GREEN"],
-        botTeams: ["RED"],
-        allTeams: ["BLUE", "RED", "GREEN"],
-        isTeam2v2: false
-    },
-    "1v1v2_bot": {
-        title: "1 Player vs 2nd Player vs 2 Computers",
-        btnText: "🔑 Generate Room Code",
-        hint: "Generate Code & invite 1 friend (2 Friends + 2 Computers)",
-        humanTeams: ["BLUE", "YELLOW"],
-        botTeams: ["RED", "GREEN"],
-        allTeams: ["BLUE", "RED", "YELLOW", "GREEN"],
-        isTeam2v2: false
-    },
-    "3f_1bot": {
-        title: "1v1v1 vs Computer (3 Friends + 1 Bot)",
-        btnText: "🔑 Generate Room Code",
-        hint: "Generate Code & invite 2 friends (3 Friends + 1 Computer)",
-        humanTeams: ["BLUE", "GREEN", "YELLOW"],
-        botTeams: ["RED"],
-        allTeams: ["BLUE", "RED", "GREEN", "YELLOW"],
-        isTeam2v2: false
-    }
-};
-
-let selectedPresetKey = "2v2_bot";
-let currentRoomCode = "";
-let myTeam = "BLUE";
-let isHost = false;
-let isRedirecting = false;
-
-window.selectPreset = function(el, key) {
-    if (currentRoomCode) return;
-    selectedPresetKey = key;
-    document.querySelectorAll('.mode-option').forEach(b => b.classList.remove('selected'));
-    el.classList.add('selected');
-    const cfg = PRESETS[key];
-    document.getElementById('gen-hint-text').innerText = cfg.hint;
-    document.getElementById('generate-code-btn').innerHTML = `
-        <span>${cfg.btnText}</span>
-        <span style="font-size:11px; background:rgba(0,0,0,0.35); padding:3px 8px; border-radius:10px;">-50 🪙</span>
-    `;
-};
-
-function deductEntryCoins() {
-    if (Number(myProfile.coins || 0) < 50) {
-        alert("⚠️ Kam se kam 50 Coins chahiye! Home screen par '+ Free' se coins lein.");
-        return false;
-    }
-    myProfile.coins = Number(myProfile.coins) - 50;
+  // Load user coins from profile
+  function getCoins() {
     try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(myProfile));
-        localStorage.setItem("ludo_entry_paid_50_v1", "50");
+      const prof = JSON.parse(localStorage.getItem('ludo_user_profile_v4') || '{}');
+      if (typeof prof.coins === 'number') return prof.coins;
     } catch (e) {}
-    document.getElementById('wallet-coins').innerText = myProfile.coins;
-    return true;
-}
+    return parseInt(localStorage.getItem('ludo_coins') || '250', 10);
+  }
 
-function revealInlineLobbyUI() {
-    document.querySelectorAll('.mode-option').forEach(b => b.disabled = true);
-    document.getElementById('generate-code-btn').style.display = 'none';
-    document.getElementById('join-section-card').style.display = 'none';
+  function setCoins(val) {
+    document.getElementById('coinBalance').textContent = val;
+    localStorage.setItem('ludo_coins', val);
+    try {
+      const prof = JSON.parse(localStorage.getItem('ludo_user_profile_v4') || '{}');
+      prof.coins = val;
+      localStorage.setItem('ludo_user_profile_v4', JSON.stringify(prof));
+    } catch (e) {}
+  }
 
-    const panel = document.getElementById('generated-code-panel');
-    panel.style.display = 'flex';
-    document.getElementById('lobby-room-code').innerText = currentRoomCode;
+  document.getElementById('coinBalance').textContent = getCoins();
 
-    const grid = document.getElementById('lobby-slots-grid');
-    grid.style.display = 'grid';
-}
-
-window.createHybridRoom = async function() {
-    if (currentRoomCode) return;
-    if (!deductEntryCoins()) return;
-
-    const cfg = PRESETS[selectedPresetKey];
-    currentRoomCode = Math.floor(1000 + Math.random() * 9000).toString();
-    myTeam = cfg.humanTeams[0];
-    isHost = true;
-
-    const playersObj = {};
-    playersObj[myTeam] = {
-        id: myClientId,
-        name: myProfile.name || "Host",
-        avatar: myProfile.avatar || "🧑‍🎤",
-        isBot: false
-    };
-
-    cfg.botTeams.forEach((bTeam, idx) => {
-        playersObj[bTeam] = {
-            id: "BOT_" + bTeam,
-            name: `Computer ${idx + 1}`,
-            avatar: "🤖",
-            isBot: true
-        };
+  // Mode Selection Handler
+  document.querySelectorAll('.mode-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.mode-item').forEach(el => el.classList.remove('active'));
+      item.classList.add('active');
+      selectedMode = item.getAttribute('data-mode');
+      document.getElementById('modeHint').textContent = item.getAttribute('data-hint');
+      document.getElementById('btnLabel').textContent = item.getAttribute('data-btn');
+      document.getElementById('roomCreatedBox').style.display = 'none';
     });
+  });
 
-    await set(ref(db, `rooms/${currentRoomCode}`), {
-        status: "waiting",
-        createdAt: Date.now(),
-        hybridPreset: selectedPresetKey,
-        isTeam2v2: cfg.isTeam2v2,
-        humanSlots: cfg.humanTeams,
-        botTeams: cfg.botTeams,
-        activeTeams: cfg.allTeams,
-        players: playersObj
-    });
-
-    revealInlineLobbyUI();
-    listenHybridRoom();
-};
-
-window.joinHybridRoom = async function() {
-    const code = document.getElementById('friend-code-input').value.trim();
-    if (!/^\d{4}$/.test(code)) {
-        alert("Kripya sahi 4-digit code daalein!");
-        return;
+  function createHybridRoom() {
+    let coins = getCoins();
+    if (coins < ENTRY_FEE) {
+      alert('Not enough coins! Need 50 coins to create a room.');
+      return;
     }
 
-    const roomRef = ref(db, `rooms/${code}`);
-    const snap = await get(roomRef);
-    if (!snap.exists()) {
-        alert("Ye Room Code galat hai ya room band ho chuka hai!");
-        return;
+    setCoins(coins - ENTRY_FEE);
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    createdRoomCode = code;
+    document.getElementById('generatedCodeText').textContent = code;
+    document.getElementById('roomCreatedBox').style.display = 'block';
+  }
+
+  function copyRoomCode() {
+    if (!createdRoomCode) return;
+    navigator.clipboard?.writeText(createdRoomCode);
+    alert('Room Code Copied: ' + createdRoomCode);
+  }
+
+  function enterLobbyRoom() {
+    if (!createdRoomCode) return;
+    window.location.href = `online_game.html?room=${encodeURIComponent(createdRoomCode)}&mode=${encodeURIComponent(selectedMode)}&host=1`;
+  }
+
+  function joinHybridRoom() {
+    const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+    if (code.length < 4) {
+      alert('Please enter a valid 4-character Room Code.');
+      return;
     }
 
-    const roomData = snap.val();
-    if (roomData.status === "started") {
-        alert("Ye match pehle hi shuru ho chuka hai!");
-        return;
+    let coins = getCoins();
+    if (coins < ENTRY_FEE) {
+      alert('Not enough coins! Need 50 coins to join.');
+      return;
     }
 
-    if (!deductEntryCoins()) return;
-
-    const allowedHumans = Array.isArray(roomData.humanSlots)
-        ? roomData.humanSlots
-        : ["BLUE", "GREEN", "YELLOW", "RED"];
-
-    let assignedTeam = null;
-    let joinErr = null;
-
-    await runTransaction(roomRef, (curr) => {
-        if (!curr) return curr;
-        if (curr.status === "started") {
-            joinErr = "Match already started!";
-            return;
-        }
-        if (!curr.players) curr.players = {};
-
-        const existing = allowedHumans.find(t => curr.players[t] && curr.players[t].id === myClientId);
-        if (existing) {
-            assignedTeam = existing;
-            return curr;
-        }
-
-        const freeSlot = allowedHumans.find(t => !curr.players[t]);
-        if (!freeSlot) {
-            joinErr = "Team / Room full ho chuka hai!";
-            return;
-        }
-
-        assignedTeam = freeSlot;
-        curr.players[freeSlot] = {
-            id: myClientId,
-            name: myProfile.name || "Friend",
-            avatar: myProfile.avatar || "🥷",
-            isBot: false
-        };
-        return curr;
-    });
-
-    if (joinErr || !assignedTeam) {
-        alert(joinErr || "Join nahi ho paya!");
-        return;
-    }
-
-    currentRoomCode = code;
-    myTeam = assignedTeam;
-    isHost = false;
-    if (roomData.hybridPreset && PRESETS[roomData.hybridPreset]) {
-        selectedPresetKey = roomData.hybridPreset;
-        document.querySelectorAll('.mode-option').forEach(b => {
-            b.classList.toggle('selected', b.dataset.preset === selectedPresetKey);
-        });
-    }
-
-    revealInlineLobbyUI();
-    listenHybridRoom();
-};
-
-const TEAM_COLORS = {
-    BLUE: "#3b82f6",
-    GREEN: "#22c55e",
-    YELLOW: "#eab308",
-    RED: "#ef4444"
-};
-
-function listenHybridRoom() {
-    onValue(ref(db, `rooms/${currentRoomCode}`), (snap) => {
-        const data = snap.val();
-        if (!data) {
-            if (!isHost && !isRedirecting) {
-                alert("Host ne room band kar diya hai.");
-                window.location.href = "index.html";
-            }
-            return;
-        }
-
-        const presetKey = data.hybridPreset || selectedPresetKey;
-        const cfg = PRESETS[presetKey] || PRESETS["2v2_bot"];
-        const players = data.players || {};
-        const grid = document.getElementById('lobby-slots-grid');
-
-        grid.innerHTML = cfg.allTeams.map(team => {
-            const p = players[team];
-            const col = TEAM_COLORS[team] || "#38bdf8";
-            const isBotSlot = cfg.botTeams.includes(team);
-            const teamTag = cfg.isTeam2v2
-                ? (cfg.humanTeams.includes(team) ? "🛡️ TEAM" : "🤖 BOT")
-                : team;
-
-            if (p) {
-                return `
-                    <div class="seat-card ${isBotSlot ? 'bot-seat' : 'filled'}" style="border-color:${col};">
-                        <div class="seat-av">${p.avatar || (isBotSlot ? '🤖' : '🥷')}</div>
-                        <div class="seat-info">
-                            <span class="seat-name">${p.name}</span>
-                            <span class="seat-role" style="background:${col}; color:#fff;">${teamTag}</span>
-                        </div>
-                    </div>
-                `;
-            } else {
-                return `
-                    <div class="seat-card">
-                        <div class="seat-av">👤+</div>
-                        <div class="seat-info">
-                            <span class="seat-name" style="color:#94a3b8;">Waiting...</span>
-                            <span class="seat-role" style="background:rgba(255,255,255,0.12); color:#cbd5e1;">${teamTag}</span>
-                        </div>
-                    </div>
-                `;
-            }
-        }).join('');
-
-        const joinedHumans = cfg.humanTeams.filter(t => players[t] && !players[t].isBot);
-        const neededHumans = cfg.humanTeams.length;
-        const statusEl = document.getElementById('lobby-status');
-        const startBtn = document.getElementById('start-hybrid-btn');
-
-        if (joinedHumans.length >= neededHumans) {
-            if (isHost) {
-                statusEl.innerText = `✅ Sabhi Friends (${joinedHumans.length}/${neededHumans}) jud gaye! Match shuru karein!`;
-                startBtn.style.display = "block";
-            } else {
-                statusEl.innerText = `✅ Team Ready! Host ke START dabane ka wait karein...`;
-                startBtn.style.display = "none";
-            }
-        } else {
-            const left = neededHumans - joinedHumans.length;
-            statusEl.innerText = `⏳ ${left} aur Friend ke join hone ka wait (${joinedHumans.length}/${neededHumans})...`;
-            startBtn.style.display = "none";
-        }
-
-        if (data.status === "started" && !isRedirecting) {
-            isRedirecting = true;
-            const activeStr = cfg.allTeams.join(',');
-            const botsStr = cfg.botTeams.join(',');
-            const team2v2Flag = cfg.isTeam2v2 ? "1" : "0";
-            window.location.href = `online_game.html?room=${currentRoomCode}&team=${myTeam}&players=${activeStr}&bots=${botsStr}&team2v2=${team2v2Flag}`;
-        }
-    });
-}
-
-window.launchHybridMatch = async function() {
-    const btn = document.getElementById('start-hybrid-btn');
-    if (btn) btn.disabled = true;
-    const cfg = PRESETS[selectedPresetKey] || PRESETS["2v2_bot"];
-    await update(ref(db, `rooms/${currentRoomCode}`), {
-        status: "started",
-        activeTeams: cfg.allTeams,
-        botTeams: cfg.botTeams,
-        isTeam2v2: cfg.isTeam2v2,
-        currentTurnTeam: cfg.allTeams[0]
-    });
-};
-
-window.copyLobbyCode = function() {
-    navigator.clipboard?.writeText(currentRoomCode);
-    alert(`Code ${currentRoomCode} copied!`);
-};
-
-window.shareLobbyWhatsApp = function() {
-    const cfg = PRESETS[selectedPresetKey] || PRESETS["2v2_bot"];
-    const text = `🎲 *3D Ludo Arena - ${cfg.title}*\n🔑 *Code:* ${currentRoomCode}\nMere saath team bana kar Computer ko harao!\n📥 Download: https://tinyurl.com/mr2ypet7`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-};
-
-window.handleBack = async function() {
-    if (currentRoomCode) {
-        try {
-            if (isHost) await remove(ref(db, `rooms/${currentRoomCode}`));
-            else await remove(ref(db, `rooms/${currentRoomCode}/players/${myTeam}`));
-        } catch (e) {}
-    }
-    window.location.href = "index.html";
-};
+    setCoins(coins - ENTRY_FEE);
+    window.location.href = `online_game.html?room=${encodeURIComponent(code)}&mode=${encodeURIComponent(selectedMode)}&host=0`;
+  }
 </script>
 </body>
 </html>

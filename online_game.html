@@ -244,13 +244,18 @@
         #roll-btn:disabled { background: #475569; cursor: not-allowed; box-shadow: none; }
 
         #winner-banner {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: rgba(15, 23, 42, 0.98); padding: 24px 16px; border-radius: 24px;
             border: 2.5px solid #facc15; box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
             color: #fff; text-align: center; z-index: 100005; display: none; width: 92%; max-width: 360px;
         }
-        #winner-title { font-size: 26px; font-weight: 900; color: #facc15; }
-        #winner-sub { font-size: 14px; margin-top: 8px; color: #f8fafc; font-weight: 600; line-height: 1.5; }
+        #winner-title { font-size: 24px; font-weight: 900; color: #facc15; }
+        #winner-sub { font-size: 14px; margin-top: 10px; color: #f8fafc; font-weight: 600; line-height: 1.6; }
+        .podium-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255,255,255,0.07); border-radius: 10px;
+            padding: 8px 12px; margin-top: 6px; font-size: 14px; font-weight: 800;
+        }
         .end-btn {
             width: 100%; border: none; border-radius: 12px; padding: 12px; margin-top: 16px;
             font-size: 15px; font-weight: 800; cursor: pointer; background: #10b981; color: #fff;
@@ -309,7 +314,7 @@
 </div>
 
 <div id="winner-banner">
-    <div id="winner-title">🏆 BLUE WINS! 🏆</div>
+    <div id="winner-title">🏆 MATCH RESULT 🏆</div>
     <div id="winner-sub">Online Match Over!</div>
     <button class="end-btn" onclick="window.location.href='index.html'">RETURN TO DASHBOARD 🏠</button>
 </div>
@@ -367,7 +372,17 @@ function areTeammates(teamA, teamB) {
 
 const leftTeams = new Set();
 const exitBadgesRendered = new Set();
+const finishedRankOrder = []; // Stores teams in order of completion: ['RED', 'BLUE', ...]
+const rankBadgesRendered = new Set();
 let matchEnded = false;
+
+function isTeamFinished(team) {
+    return finishedRankOrder.includes(team);
+}
+
+function isTeamInactive(team) {
+    return leftTeams.has(team) || finishedRankOrder.includes(team);
+}
 
 document.getElementById('room-badge').innerText = `${roomCode} • ${turnList.length}P`;
 
@@ -436,12 +451,15 @@ function showFloatingReaction(emoji, senderTeam) {
     setTimeout(() => wrap.remove(), 1450);
 }
 
-function showLeaveToast(text) {
+function showLeaveToast(text, bgColor = 'rgba(127, 29, 29, 0.95)', borderColor = '#f87171', textColor = '#fecaca') {
     const toast = document.getElementById('leave-toast');
     if (!toast) return;
+    toast.style.background = bgColor;
+    toast.style.borderColor = borderColor;
+    toast.style.color = textColor;
     toast.innerText = text;
     toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    setTimeout(() => { toast.style.display = 'none'; }, 3800);
 }
 
 window.sendOnlineEmoji = function(emoji) {
@@ -774,6 +792,142 @@ function spawnTeamPawns(tName) {
 
 turnList.forEach(tName => spawnTeamPawns(tName));
 
+// =========================================================
+// 3D RANK BADGE (1st / 2nd / 3rd) ON BOARD WHEN A PLAYER FINISHES
+// =========================================================
+function renderTeamRankOnBoard(team, rankNumber) {
+    if (!TEAMS[team] || rankBadgesRendered.has(team)) return;
+    rankBadgesRendered.add(team);
+
+    const [hx, hz] = TEAMS[team].homeBase;
+    const rankLabels = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
+    const medalIcons = { 1: '🥇', 2: '🥈', 3: '🥉', 4: '🏅' };
+    const badgeColors = { 1: '#facc15', 2: '#e2e8f0', 3: '#f97316', 4: '#94a3b8' };
+
+    const label = rankLabels[rankNumber] || `${rankNumber}th`;
+    const medal = medalIcons[rankNumber] || '🏆';
+    const borderCol = badgeColors[rankNumber] || '#facc15';
+
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(30, 30, 452, 452, 52);
+    ctx.fill();
+
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 18;
+    ctx.stroke();
+
+    ctx.font = '120px "Segoe UI Emoji", "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(medal, 256, 175);
+
+    ctx.fillStyle = borderCol;
+    ctx.font = '900 116px "Segoe UI", sans-serif';
+    ctx.fillText(label, 256, 335);
+
+    const tex = new THREE.CanvasTexture(c);
+    const plateMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.0, 4.0),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+    );
+    plateMesh.rotation.x = -Math.PI / 2;
+    plateMesh.rotation.z = -(TEAM_CAMERA_ANGLES[myTeam] || 0);
+    plateMesh.position.set(hx, 0.16, hz);
+    scene.add(plateMesh);
+}
+
+function showFinalPodiumBanner() {
+    matchEnded = true;
+    playSound(winAudio);
+
+    if (typeof window.showAdMobInterstitial === 'function') {
+        setTimeout(() => window.showAdMobInterstitial(), 1000);
+    }
+
+    // Add any remaining unfinished active players to the end of podium
+    const fullOrder = [...finishedRankOrder];
+    turnList.forEach(t => {
+        if (!fullOrder.includes(t) && !leftTeams.has(t)) fullOrder.push(t);
+    });
+    turnList.forEach(t => {
+        if (!fullOrder.includes(t)) fullOrder.push(t);
+    });
+
+    const firstWinner = fullOrder[0] || myTeam;
+
+    setTimeout(() => {
+        if (window.showMatchEndPopup && fullOrder.length <= 2) {
+            window.showMatchEndPopup(firstWinner);
+            return;
+        }
+
+        const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd', '4th'];
+        let rowsHtml = '';
+        fullOrder.forEach((t, idx) => {
+            const tag = isBotTeam(t) ? '🤖 BOT' : (t === myTeam ? 'YOU' : 'FRIEND');
+            const exitTag = leftTeams.has(t) ? ' (EXIT)' : '';
+            rowsHtml += `
+                <div class="podium-row">
+                    <span>${medals[idx] || (idx + 1) + 'th'} • ${t} (${tag})${exitTag}</span>
+                    <span>${idx === 0 ? '🏆' : ''}</span>
+                </div>
+            `;
+        });
+
+        document.getElementById('winner-title').innerText = isTeam2v2Mode
+            ? (isBotTeam(firstWinner) ? "🤖 COMPUTER TEAM WINS!" : "🏆 YOUR TEAM WINS! 🏆")
+            : `🏆 ${firstWinner} IS 1st! 🏆`;
+        document.getElementById('winner-sub').innerHTML = rowsHtml;
+        document.getElementById('winner-banner').style.display = 'block';
+    }, 650);
+}
+
+function handleTeamCompletedAllPawns(team) {
+    if (!finishedRankOrder.includes(team)) {
+        finishedRankOrder.push(team);
+    }
+    const rankNum = finishedRankOrder.indexOf(team) + 1;
+    const rankText = rankNum === 1 ? '1st' : (rankNum === 2 ? '2nd' : (rankNum === 3 ? '3rd' : `${rankNum}th`));
+
+    renderTeamRankOnBoard(team, rankNum);
+    rearrangeHomeLaneTokens(team);
+
+    // Check Team 2v2 Mode: both teammates finished -> match ends
+    if (isTeam2v2Mode) {
+        const teammates = turnList.filter(t => areTeammates(t, team));
+        const allTeammatesDone = teammates.every(t => finishedRankOrder.includes(t));
+        if (allTeammatesDone) {
+            showFinalPodiumBanner();
+            return true;
+        } else {
+            playSound(niceAudio);
+            showLeaveToast(`🥇 ${team} ne 4th Gitti Home kar li (${rankText})! Ab Teammate ki baari!`, 'rgba(20, 83, 45, 0.95)', '#4ade80', '#dcfce7');
+            return false;
+        }
+    }
+
+    // FFA Mode (2, 3, or 4 players): check who is still playing
+    const stillPlaying = turnList.filter(t => !isTeamInactive(t));
+    const stillPlayingHumans = stillPlaying.filter(t => !isBotTeam(t));
+
+    // End match only when 1 or 0 players remain, OR all human friends have finished (only bots left)
+    if (stillPlaying.length <= 1 || (stillPlayingHumans.length === 0 && turnList.some(t => !isBotTeam(t)))) {
+        showFinalPodiumBanner();
+        return true;
+    }
+
+    // Otherwise keep match going for remaining players!
+    playSound(niceAudio);
+    showLeaveToast(`🥇 ${team} finished ${rankText}! Baaki players ka match jaari hai...`, 'rgba(30, 58, 138, 0.95)', '#60a5fa', '#dbeafe');
+    return false;
+}
+
 function markTeamExitedOnBoard(exitedTeam) {
     if (!TEAMS[exitedTeam]) return;
     leftTeams.add(exitedTeam);
@@ -826,20 +980,9 @@ function markTeamExitedOnBoard(exitedTeam) {
         scene.add(plateMesh);
     }
 
-    const remainingPlayers = turnList.filter(t => !leftTeams.has(t));
-    if (remainingPlayers.length === 1 && !matchEnded) {
-        matchEnded = true;
-        const lastSurvivor = remainingPlayers[0];
-        playSound(winAudio);
-        setTimeout(() => {
-            if (window.showMatchEndPopup) {
-                window.showMatchEndPopup(lastSurvivor);
-            } else {
-                document.getElementById('winner-title').innerText = `🏆 ${lastSurvivor} WINS! 🏆`;
-                document.getElementById('winner-sub').innerText = "Baaki sabhi players ne match exit kar diya!";
-                document.getElementById('winner-banner').style.display = 'block';
-            }
-        }, 650);
+    const stillPlaying = turnList.filter(t => !isTeamInactive(t));
+    if (stillPlaying.length <= 1 && !matchEnded) {
+        showFinalPodiumBanner();
         return;
     }
 
@@ -1051,7 +1194,7 @@ onChildAdded(eventsRef, (snap) => {
         return;
     }
 
-    if (ev.team && turnList.includes(ev.team) && !leftTeams.has(ev.team)) {
+    if (ev.team && turnList.includes(ev.team) && !isTeamInactive(ev.team)) {
         const idx = turnList.indexOf(ev.team);
         if (idx !== -1 && idx !== currentTurn) {
             currentTurn = idx;
@@ -1088,7 +1231,7 @@ onChildAdded(eventsRef, (snap) => {
 function updateTurnDisplay(team, isBonus) {
     if (!team || !TEAMS[team]) return;
     const isBot = isBotTeam(team);
-    const isMyTurn = (team === myTeam && !isBot);
+    const isMyTurn = (team === myTeam && !isBot && !isTeamFinished(myTeam));
     const hexStr = '#' + TEAMS[team].hex.toString(16).padStart(6, '0');
 
     if (pillDot) pillDot.style.background = hexStr;
@@ -1128,7 +1271,7 @@ function canPawnMove(pawn, roll) {
 
 rollBtn.addEventListener('click', () => {
     const activeTeam = turnList[currentTurn];
-    if (activeTeam !== myTeam || rollPending || ludoDice.isRolling || canPickToken || isTokenMoving || matchEnded) return;
+    if (activeTeam !== myTeam || isTeamFinished(myTeam) || rollPending || ludoDice.isRolling || canPickToken || isTokenMoving || matchEnded) return;
 
     playSound(clickAudio);
     rollPending = true;
@@ -1142,7 +1285,7 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
 window.addEventListener('pointerdown', (e) => {
-    if (!canPickToken || isTokenMoving || turnList[currentTurn] !== myTeam || matchEnded) return;
+    if (!canPickToken || isTokenMoving || turnList[currentTurn] !== myTeam || isTeamFinished(myTeam) || matchEnded) return;
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
@@ -1197,24 +1340,14 @@ function executePawnMove(pawn, diceVal) {
                 const done = allPawns.filter(p => p.team === pawn.team && p.state === "FINISHED").length;
                 const slot = HOME_SLOTS[pawn.team][Math.min(done - 1, 3)];
                 new TWEEN.Tween(pawn.group.position).to({ x: slot[0], z: slot[1] }, 100).start();
+
                 if (done === 4) {
-                    matchEnded = true;
-                    playSound(winAudio);
-                    rearrangeHomeLaneTokens(pawn.team);
-                    if (typeof window.showAdMobInterstitial === 'function') {
-                        setTimeout(() => window.showAdMobInterstitial(), 1000);
+                    const isMatchOver = handleTeamCompletedAllPawns(pawn.team);
+                    isTokenMoving = false;
+                    if (!isMatchOver) {
+                        // This player finished (1st/2nd/etc.), pass turn to remaining players!
+                        passTurn(false);
                     }
-                    setTimeout(() => {
-                        if (window.showMatchEndPopup) {
-                            window.showMatchEndPopup(pawn.team);
-                        } else {
-                            const winTitle = isTeam2v2Mode
-                                ? (isBotTeam(pawn.team) ? "🤖 COMPUTER TEAM WINS!" : "🏆 YOUR TEAM WINS! 🏆")
-                                : `🏆 ${pawn.team} WINS! 🏆`;
-                            document.getElementById('winner-title').innerText = winTitle;
-                            document.getElementById('winner-banner').style.display = 'block';
-                        }
-                    }, 600);
                     return;
                 }
                 playSound(niceAudio);
@@ -1264,11 +1397,11 @@ function checkCut(activePawn) {
 
 function passTurn(extraRoll) {
     if (matchEnded) return;
-    if (!extraRoll || leftTeams.has(turnList[currentTurn])) {
+    if (!extraRoll || isTeamInactive(turnList[currentTurn])) {
         consecutiveSixes = 0;
         for (let step = 0; step < turnList.length; step++) {
             currentTurn = (currentTurn + 1) % turnList.length;
-            if (!leftTeams.has(turnList[currentTurn])) break;
+            if (!isTeamInactive(turnList[currentTurn])) break;
         }
     }
     const team = turnList[currentTurn];
