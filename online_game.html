@@ -372,7 +372,7 @@ function areTeammates(teamA, teamB) {
 
 const leftTeams = new Set();
 const exitBadgesRendered = new Set();
-const finishedRankOrder = []; // Stores teams in order of completion: ['RED', 'BLUE', ...]
+const finishedRankOrder = [];
 const rankBadgesRendered = new Set();
 let matchEnded = false;
 
@@ -846,11 +846,6 @@ function showFinalPodiumBanner() {
     matchEnded = true;
     playSound(winAudio);
 
-    if (typeof window.showAdMobInterstitial === 'function') {
-        setTimeout(() => window.showAdMobInterstitial(), 1000);
-    }
-
-    // Add any remaining unfinished active players to the end of podium
     const fullOrder = [...finishedRankOrder];
     turnList.forEach(t => {
         if (!fullOrder.includes(t) && !leftTeams.has(t)) fullOrder.push(t);
@@ -862,6 +857,10 @@ function showFinalPodiumBanner() {
     const firstWinner = fullOrder[0] || myTeam;
 
     setTimeout(() => {
+        if (typeof window.showAdMobInterstitial === 'function') {
+            window.showAdMobInterstitial();
+        }
+
         if (window.showMatchEndPopup && fullOrder.length <= 2) {
             window.showMatchEndPopup(firstWinner);
             return;
@@ -898,7 +897,6 @@ function handleTeamCompletedAllPawns(team) {
     renderTeamRankOnBoard(team, rankNum);
     rearrangeHomeLaneTokens(team);
 
-    // Check Team 2v2 Mode: both teammates finished -> match ends
     if (isTeam2v2Mode) {
         const teammates = turnList.filter(t => areTeammates(t, team));
         const allTeammatesDone = teammates.every(t => finishedRankOrder.includes(t));
@@ -912,17 +910,14 @@ function handleTeamCompletedAllPawns(team) {
         }
     }
 
-    // FFA Mode (2, 3, or 4 players): check who is still playing
     const stillPlaying = turnList.filter(t => !isTeamInactive(t));
     const stillPlayingHumans = stillPlaying.filter(t => !isBotTeam(t));
 
-    // End match only when 1 or 0 players remain, OR all human friends have finished (only bots left)
     if (stillPlaying.length <= 1 || (stillPlayingHumans.length === 0 && turnList.some(t => !isBotTeam(t)))) {
         showFinalPodiumBanner();
         return true;
     }
 
-    // Otherwise keep match going for remaining players!
     playSound(niceAudio);
     showLeaveToast(`🥇 ${team} finished ${rankText}! Baaki players ka match jaari hai...`, 'rgba(30, 58, 138, 0.95)', '#60a5fa', '#dbeafe');
     return false;
@@ -1345,7 +1340,6 @@ function executePawnMove(pawn, diceVal) {
                     const isMatchOver = handleTeamCompletedAllPawns(pawn.team);
                     isTokenMoving = false;
                     if (!isMatchOver) {
-                        // This player finished (1st/2nd/etc.), pass turn to remaining players!
                         passTurn(false);
                     }
                     return;
