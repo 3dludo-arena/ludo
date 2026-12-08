@@ -1,5 +1,5 @@
 // ========================================================
-// 3D LUDO ARENA - OPTIMIZED HIGH-MATCH ADMOB ENGINE
+// 3D LUDO ARENA - FIXED REWARDED & INTERSTITIAL ADMOB ENGINE
 // ========================================================
 
 const ADMOB_UNITS = {
@@ -24,6 +24,8 @@ let interstitialFailCount = 0;
 let isRewardedLoaded = false;
 let isRewardedLoading = false;
 let rewardedFailCount = 0;
+let pendingRewardCallback = null;
+let rewardGrantedFlag = false;
 
 function getAdMobPlugin() {
     return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob)
@@ -72,7 +74,6 @@ function attachAdMobListeners(AdMob) {
         isBannerRequestInFlight = false;
         bannerFailCount++;
         applyDynamicBannerPadding(0);
-        // Stop spamming requests if inventory is low; retry after 45s (max 3 times per page)
         if (bannerFailCount <= 3) {
             scheduleBannerRetry(45000);
         }
@@ -96,29 +97,55 @@ function attachAdMobListeners(AdMob) {
     AdMob.addListener('interstitialAdDismissed', () => {
         isInterstitialLoaded = false;
         isInterstitialLoading = false;
+        showAdMobBottomBanner();
         setTimeout(preloadAdMobInterstitial, 3000);
     });
 
-    AdMob.addListener('rewardedAdLoaded', () => {
+    // Rewarded Video Listeners (supports both Capacitor AdMob v5/v6 event names)
+    const onRewardLoaded = () => {
         isRewardedLoaded = true;
         isRewardedLoading = false;
         rewardedFailCount = 0;
-    });
-
-    AdMob.addListener('rewardedAdFailedToLoad', () => {
+    };
+    const onRewardFailed = () => {
         isRewardedLoaded = false;
         isRewardedLoading = false;
         rewardedFailCount++;
-        if (rewardedFailCount <= 2) {
-            setTimeout(preloadAdMobRewarded, 45000);
+        showAdMobBottomBanner();
+        if (rewardedFailCount <= 3) {
+            setTimeout(preloadAdMobRewarded, 25000);
         }
-    });
-
-    AdMob.addListener('rewardedAdDismissed', () => {
+    };
+    const onRewardEarnedEvent = () => {
+        rewardGrantedFlag = true;
+    };
+    const onRewardDismissed = () => {
         isRewardedLoaded = false;
         isRewardedLoading = false;
+        showAdMobBottomBanner();
+        if (rewardGrantedFlag && typeof pendingRewardCallback === 'function') {
+            const cb = pendingRewardCallback;
+            pendingRewardCallback = null;
+            rewardGrantedFlag = false;
+            cb();
+        } else {
+            pendingRewardCallback = null;
+            rewardGrantedFlag = false;
+        }
         setTimeout(preloadAdMobRewarded, 3000);
-    });
+    };
+
+    AdMob.addListener('rewardedVideoAdLoaded', onRewardLoaded);
+    AdMob.addListener('rewardedAdLoaded', onRewardLoaded);
+
+    AdMob.addListener('rewardedVideoAdFailedToLoad', onRewardFailed);
+    AdMob.addListener('rewardedAdFailedToLoad', onRewardFailed);
+
+    AdMob.addListener('rewardedVideoAdReward', onRewardEarnedEvent);
+    AdMob.addListener('onRewardedVideoAdReward', onRewardEarnedEvent);
+
+    AdMob.addListener('rewardedVideoAdDismissed', onRewardDismissed);
+    AdMob.addListener('rewardedAdDismissed', onRewardDismissed);
 }
 
 async function initAdMobEngine() {
@@ -139,8 +166,8 @@ async function initAdMobEngine() {
     }
 
     showAdMobBottomBanner();
-    setTimeout(preloadAdMobInterstitial, 2500);
-    setTimeout(preloadAdMobRewarded, 4500);
+    setTimeout(preloadAdMobInterstitial, 2000);
+    setTimeout(preloadAdMobRewarded, 3500);
 }
 
 function scheduleBannerRetry(delayMs) {
@@ -151,6 +178,15 @@ function scheduleBannerRetry(delayMs) {
             showAdMobBottomBanner();
         }
     }, delayMs);
+}
+
+async function hideBannerTemporarily(AdMob) {
+    try {
+        if (AdMob && isBannerVisible && typeof AdMob.hideBanner === 'function') {
+            await AdMob.hideBanner();
+            isBannerVisible = false;
+        }
+    } catch (e) {}
 }
 
 async function showAdMobBottomBanner() {
@@ -211,9 +247,9 @@ window.showAdMobInterstitial = async function () {
     if (!AdMob) return false;
     try {
         if (isInterstitialLoaded) {
+            await hideBannerTemporarily(AdMob);
             await AdMob.showInterstitial();
             isInterstitialLoaded = false;
-            setTimeout(preloadAdMobInterstitial, 3000);
             return true;
         } else {
             preloadAdMobInterstitial();
@@ -221,6 +257,7 @@ window.showAdMobInterstitial = async function () {
     } catch (err) {
         isInterstitialLoaded = false;
         isInterstitialLoading = false;
+        showAdMobBottomBanner();
     }
     return false;
 };
@@ -232,29 +269,39 @@ window.showPostMatchSocialAd = function () {
 window.showAdMobRewarded = async function (onRewardEarned) {
     const AdMob = getAdMobPlugin();
     if (!AdMob) {
-        if (typeof onRewardEarned === 'function') onRewardEarned();
+        alert('AdMob sirf Android App me kaam karta hai!');
         return;
     }
+
+    if (!isRewardedLoaded) {
+        preloadAdMobRewarded();
+        alert('🎬 Video Ad abhi load ho rahi hai, 5 second baad dubara click karein!');
+        return;
+    }
+
     try {
-        if (isRewardedLoaded) {
-            const rewardItem = await AdMob.showRewardVideoAd();
-            isRewardedLoaded = false;
-            setTimeout(preloadAdMobRewarded, 3000);
-            if (rewardItem && typeof onRewardEarned === 'function') onRewardEarned();
-            return;
-        } else {
-            preloadAdMobRewarded();
+        rewardGrantedFlag = false;
+        pendingRewardCallback = (typeof onRewardEarned === 'function') ? onRewardEarned : null;
+
+        await hideBannerTemporarily(AdMob);
+        const result = await AdMob.showRewardVideoAd();
+        isRewardedLoaded = false;
+
+        // If plugin resolves with reward object directly after video completes
+        if (result && (result.type || result.amount) && pendingRewardCallback) {
+            const cb = pendingRewardCallback;
+            pendingRewardCallback = null;
+            rewardGrantedFlag = false;
+            cb();
         }
     } catch (err) {
         isRewardedLoaded = false;
         isRewardedLoading = false;
-    }
-    // Fallback to Interstitial if rewarded isn't ready yet
-    const shown = await window.showAdMobInterstitial();
-    if (shown && typeof onRewardEarned === 'function') {
-        onRewardEarned();
-    } else {
-        alert('Ad abhi load ho rahi hai, 5 second baad dubara try karein!');
+        pendingRewardCallback = null;
+        rewardGrantedFlag = false;
+        showAdMobBottomBanner();
+        setTimeout(preloadAdMobRewarded, 10000);
+        alert('Video Ad load nahi ho payi, thodi der baad try karein.');
     }
 };
 
