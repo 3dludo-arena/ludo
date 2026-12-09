@@ -1706,7 +1706,11 @@ window.toggleVoiceChat = async function() {
             micBtn.innerHTML = isMicOn ? MIC_ON_HTML : MIC_OFF_HTML;
         }
     } catch (err) {
-        alert("Mic Error: " + (err.message || "Permission denied!"));
+        if (typeof window.showGamePopup === 'function') {
+            window.showGamePopup('🎙️ Mic Permission', err.message || 'Mic permission denied!');
+        } else {
+            alert("Mic Error: " + (err.message || "Permission denied!"));
+        }
     }
 };
 

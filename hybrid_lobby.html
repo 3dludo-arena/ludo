@@ -222,41 +222,117 @@
     white-space: nowrap;
   }
 
-  /* Generated Code Display */
+  /* Generated Code & Live Lobby Status Box */
   .room-created-box {
     display: none;
     margin-top: 12px;
-    background: rgba(0, 200, 83, 0.12);
-    border: 1.5px dashed #00e676;
-    border-radius: 12px;
-    padding: 12px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1.5px solid #38bdf8;
+    border-radius: 14px;
+    padding: 13px;
   }
 
   .code-display {
-    font-size: 26px;
+    font-size: 32px;
     font-weight: 900;
-    letter-spacing: 6px;
+    letter-spacing: 8px;
     color: #00e676;
-    margin: 6px 0 10px;
+    margin: 4px 0 10px;
+    text-shadow: 0 0 14px rgba(0, 230, 118, 0.4);
   }
 
-  .action-row {
+  .share-row {
     display: flex;
     gap: 8px;
+    margin-bottom: 12px;
   }
 
   .btn-sub {
     flex: 1;
-    padding: 10px;
+    padding: 10px 8px;
     border: none;
     border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12.5px;
+    font-weight: 800;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
 
-  .btn-copy { background: #263238; color: #fff; border: 1px solid #546e7a; }
-  .btn-start { background: #00c853; color: #fff; }
+  .btn-copy { background: #1e293b; color: #fff; border: 1px solid #475569; }
+  .btn-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35); }
+
+  /* Live Joined Players Status */
+  .lobby-status-panel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 11px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+
+  .status-header {
+    font-size: 12px;
+    font-weight: 800;
+    color: #facc15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .player-slots-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .slot-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid #22c55e;
+    color: #86efac;
+  }
+
+  .slot-chip.waiting {
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px dashed #64748b;
+    color: #94a3b8;
+  }
+
+  .btn-play-now {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.45);
+    animation: pulsePlayBtn 1.4s infinite ease-in-out;
+  }
+
+  .btn-play-now:disabled {
+    background: #334155;
+    color: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+    animation: none;
+  }
+
+  @keyframes pulsePlayBtn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
 
   /* Join Box - 100% Mobile Responsive */
   .join-card {
@@ -283,18 +359,17 @@
     border: 2px solid #29b6f6;
     border-radius: 12px;
     color: #ffffff;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 6px;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 8px;
     text-align: center;
     padding: 12px 8px;
     outline: none;
-    text-transform: uppercase;
   }
 
   .join-input::placeholder {
     color: #546e7a;
-    letter-spacing: 4px;
+    letter-spacing: 5px;
   }
 
   .btn-join {
@@ -320,8 +395,8 @@
   @media (max-width: 380px) {
     .join-row { gap: 6px; }
     .join-input {
-      font-size: 17px;
-      letter-spacing: 4px;
+      font-size: 18px;
+      letter-spacing: 5px;
       padding: 10px 6px;
     }
     .btn-join {
@@ -355,7 +430,7 @@
     <div class="section-label">1. Select Match Mode</div>
 
     <div class="mode-list" id="modeList">
-      <div class="mode-item active" data-mode="team2v2" data-hint="Generate Team Code & share with 1 friend to join your team!" data-btn="Generate Team Code">
+      <div class="mode-item active" data-mode="team2v2" data-hint="Generate 4-Digit Code & share with 1 friend to join your team!" data-btn="Generate Team Code">
         <div class="mode-info">
           <div class="mode-title">🛡️ 2 Friends vs 2 Computers</div>
           <div class="mode-desc">You + 1 Friend (Same Team) vs 2 AI Bots</div>
@@ -363,7 +438,7 @@
         <span class="mode-tag tag-gold">TEAM 2v2</span>
       </div>
 
-      <div class="mode-item" data-mode="2f1b" data-hint="Generate Room Code & invite 1 friend (2 Friends + 1 Computer)" data-btn="Generate Room Code">
+      <div class="mode-item" data-mode="2f1b" data-hint="Generate 4-Digit Code & invite 1 friend (2 Friends + 1 Computer)" data-btn="Generate Room Code">
         <div class="mode-info">
           <div class="mode-title">⚡ 1 Player vs 2nd Player vs Computer</div>
           <div class="mode-desc">2 Friends + 1 AI Bot (3 Players FFA)</div>
@@ -371,7 +446,7 @@
         <span class="mode-tag tag-green">2F + 1 BOT</span>
       </div>
 
-      <div class="mode-item" data-mode="2f2b" data-hint="Generate Room Code & invite 1 friend (2 Friends + 2 Computers)" data-btn="Generate Room Code">
+      <div class="mode-item" data-mode="2f2b" data-hint="Generate 4-Digit Code & invite 1 friend (2 Friends + 2 Computers)" data-btn="Generate Room Code">
         <div class="mode-info">
           <div class="mode-title">🔥 1P vs 2nd P vs Comp vs Comp</div>
           <div class="mode-desc">2 Friends + 2 AI Bots (4 Players FFA)</div>
@@ -379,7 +454,7 @@
         <span class="mode-tag tag-purple">2F + 2 BOTS</span>
       </div>
 
-      <div class="mode-item" data-mode="3f1b" data-hint="Generate Room Code & invite 2 friends (3 Friends + 1 Computer)" data-btn="Generate Room Code">
+      <div class="mode-item" data-mode="3f1b" data-hint="Generate 4-Digit Code & invite 2 friends (3 Friends + 1 Computer)" data-btn="Generate Room Code">
         <div class="mode-info">
           <div class="mode-title">👑 1v1v1 vs Computer</div>
           <div class="mode-desc">3 Friends + 1 AI Bot (4 Players FFA)</div>
@@ -390,147 +465,343 @@
 
     <!-- Generate Section -->
     <div class="generate-box">
-      <div class="generate-hint" id="modeHint">Generate Team Code & share with 1 friend to join your team!</div>
+      <div class="generate-hint" id="modeHint">Generate 4-Digit Code & share with 1 friend to join your team!</div>
       <button class="btn-generate" id="generateBtn" onclick="createHybridRoom()">
         <span>🔑 <span id="btnLabel">Generate Team Code</span></span>
         <span class="cost-badge">-50 🪙</span>
       </button>
 
+      <!-- Room Created + Live Waiting Room -->
       <div class="room-created-box" id="roomCreatedBox">
-        <div style="font-size: 12px; color: #b9f6ca;">Share this code with your friend:</div>
+        <div style="font-size: 11.5px; color: #94a3b8; font-weight: 700;">4-DIGIT ROOM CODE</div>
         <div class="code-display" id="generatedCodeText">----</div>
-        <div class="action-row">
+
+        <div class="share-row">
           <button class="btn-sub btn-copy" onclick="copyRoomCode()">📋 Copy Code</button>
-          <button class="btn-sub btn-start" onclick="enterLobbyRoom()">Start Match ▶</button>
+          <button class="btn-sub btn-whatsapp" onclick="shareOnWhatsApp()">📲 Share on WhatsApp</button>
         </div>
+
+        <div class="lobby-status-panel">
+          <div class="status-header">
+            <span id="lobbyStatusText">⏳ Waiting for friend to join...</span>
+            <span id="joinedCountBadge">1/2</span>
+          </div>
+          <div class="player-slots-list" id="playerSlotsList"></div>
+        </div>
+
+        <button class="btn-play-now" id="hostPlayBtn" disabled onclick="hostStartMatch()">
+          WAITING FOR FRIEND...
+        </button>
       </div>
     </div>
   </div>
 
   <!-- Join Section -->
   <div class="join-card">
-    <div class="section-label">2. Or Enter Friend's Code to Join</div>
+    <div class="section-label">2. Or Enter 4-Digit Code to Join</div>
     <div class="join-row">
-      <input type="text" id="joinCodeInput" class="join-input" maxlength="6" placeholder="1234" autocomplete="off">
-      <button class="btn-join" onclick="joinHybridRoom()">
+      <input type="tel" inputmode="numeric" pattern="[0-9]*" id="joinCodeInput" class="join-input" maxlength="4" placeholder="1234" autocomplete="off">
+      <button class="btn-join" id="joinBtn" onclick="joinHybridRoom()">
         <span>JOIN</span>
         <span>🚀</span>
       </button>
     </div>
+    <div id="guestWaitingNote" style="display:none; margin-top:10px; text-align:center; font-size:12.5px; font-weight:800; color:#4ade80; background:rgba(34,197,94,0.12); border:1px solid #22c55e; border-radius:10px; padding:9px;">
+      ✅ Joined! Waiting for host to press PLAY...
+    </div>
   </div>
 </div>
 
-<script>
-  let selectedMode = 'team2v2';
-  let createdRoomCode = '';
-  const ENTRY_FEE = 50;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, update, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  function getCoins() {
-    try {
-      const prof = JSON.parse(localStorage.getItem('ludo_user_profile_v4') || '{}');
-      if (typeof prof.coins === 'number') return prof.coins;
-    } catch (e) {}
-    return parseInt(localStorage.getItem('ludo_coins') || '250', 10);
+const firebaseConfig = {
+    apiKey: "AIzaSyC8cR6WMmZupaQ5f7LCbtsJFz_atiEHAkA",
+    authDomain: "d-ludo-online.firebaseapp.com",
+    databaseURL: "https://d-ludo-online-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "d-ludo-online",
+    storageBucket: "d-ludo-online.firebasestorage.app",
+    messagingSenderId: "119949893117",
+    appId: "1:119949893117:web:7a1ef3cc59951b6f088d94"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let selectedMode = 'team2v2';
+let createdRoomCode = '';
+let activeRoomListener = null;
+const ENTRY_FEE = 50;
+
+const MODE_CONFIGS = {
+  team2v2: {
+    name: '2 Friends vs 2 Computers (Team 2v2)',
+    players: ['BLUE', 'GREEN', 'YELLOW', 'RED'],
+    humanTeams: ['BLUE', 'GREEN'],
+    botTeams: ['YELLOW', 'RED'],
+    team2v2: '1'
+  },
+  '2f1b': {
+    name: '2 Friends vs 1 Computer',
+    players: ['BLUE', 'GREEN', 'YELLOW'],
+    humanTeams: ['BLUE', 'GREEN'],
+    botTeams: ['YELLOW'],
+    team2v2: '0'
+  },
+  '2f2b': {
+    name: '2 Friends vs 2 Computers (FFA)',
+    players: ['BLUE', 'GREEN', 'YELLOW', 'RED'],
+    humanTeams: ['BLUE', 'GREEN'],
+    botTeams: ['YELLOW', 'RED'],
+    team2v2: '0'
+  },
+  '3f1b': {
+    name: '3 Friends vs 1 Computer',
+    players: ['BLUE', 'GREEN', 'YELLOW', 'RED'],
+    humanTeams: ['BLUE', 'GREEN', 'YELLOW'],
+    botTeams: ['RED'],
+    team2v2: '0'
   }
+};
 
-  function setCoins(val) {
-    document.getElementById('coinBalance').textContent = val;
-    localStorage.setItem('ludo_coins', val);
-    try {
-      const prof = JSON.parse(localStorage.getItem('ludo_user_profile_v4') || '{}');
-      prof.coins = val;
-      localStorage.setItem('ludo_user_profile_v4', JSON.stringify(prof));
-    } catch (e) {}
+function notifyUser(title, msg) {
+  if (typeof window.showGamePopup === 'function') {
+    window.showGamePopup(title, msg);
+  } else {
+    alert(msg);
   }
+}
 
-  document.getElementById('coinBalance').textContent = getCoins();
+function getCoins() {
+  try {
+    const prof = JSON.parse(localStorage.getItem('ludo_user_profile_v4') || '{}');
+    if (typeof prof.coins === 'number') return prof.coins;
+  } catch (e) {}
+  return parseInt(localStorage.getItem('ludo_coins') || '250', 10);
+}
 
-  function watchAdForFreeCoins() {
-    if (typeof window.showAdMobRewarded === 'function') {
-      window.showAdMobRewarded(() => {
-        const updated = getCoins() + 100;
-        setCoins(updated);
-        alert('🎉 +100 Free Coins mil gaye! Total Coins: ' + updated);
-      });
-    } else {
+function setCoins(val) {
+  document.getElementById('coinBalance').textContent = val;
+  localStorage.setItem('ludo_coins', val);
+  try {
+    const prof = JSON.parse(localStorage.getItem('ludo_user_profile_v4') || '{}');
+    prof.coins = val;
+    localStorage.setItem('ludo_user_profile_v4', JSON.stringify(prof));
+  } catch (e) {}
+}
+
+document.getElementById('coinBalance').textContent = getCoins();
+
+// Allow only numbers in Join Code box
+const joinInputEl = document.getElementById('joinCodeInput');
+joinInputEl.addEventListener('input', () => {
+  joinInputEl.value = joinInputEl.value.replace(/\D/g, '').slice(0, 4);
+});
+
+window.watchAdForFreeCoins = function() {
+  if (typeof window.showAdMobRewarded === 'function') {
+    window.showAdMobRewarded(() => {
       const updated = getCoins() + 100;
       setCoins(updated);
-      alert('🎉 +100 Free Coins added!');
-    }
-  }
-
-  document.querySelectorAll('.mode-item').forEach(item => {
-    item.addEventListener('click', () => {
-      document.querySelectorAll('.mode-item').forEach(el => el.classList.remove('active'));
-      item.classList.add('active');
-      selectedMode = item.getAttribute('data-mode');
-      document.getElementById('modeHint').textContent = item.getAttribute('data-hint');
-      document.getElementById('btnLabel').textContent = item.getAttribute('data-btn');
-      document.getElementById('roomCreatedBox').style.display = 'none';
+      notifyUser('🎉 Coins Added!', '+100 Free Coins mil gaye! Total Coins: ' + updated);
     });
-  });
+  } else {
+    notifyUser('🎬 Video Ad', 'Ad abhi load ho rahi hai, 5 second baad dubara click karein.');
+  }
+};
 
-  function buildGameUrl(code, isHost) {
-    const modeMap = {
-      team2v2: { players: 'BLUE,GREEN,YELLOW,RED', bots: 'GREEN,RED', team2v2: '1' },
-      '2f1b':  { players: 'BLUE,GREEN,YELLOW',     bots: 'YELLOW',    team2v2: '0' },
-      '2f2b':  { players: 'BLUE,GREEN,YELLOW,RED', bots: 'YELLOW,RED',team2v2: '0' },
-      '3f1b':  { players: 'BLUE,GREEN,YELLOW,RED', bots: 'RED',       team2v2: '0' }
-    };
-    const cfg = modeMap[selectedMode] || modeMap.team2v2;
-    const team = isHost ? 'BLUE' : 'GREEN';
-    return `online_game.html?room=${encodeURIComponent(code)}&team=${team}&players=${cfg.players}&bots=${cfg.bots}&team2v2=${cfg.team2v2}`;
+document.querySelectorAll('.mode-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.mode-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    selectedMode = item.getAttribute('data-mode');
+    document.getElementById('modeHint').textContent = item.getAttribute('data-hint');
+    document.getElementById('btnLabel').textContent = item.getAttribute('data-btn');
+    document.getElementById('roomCreatedBox').style.display = 'none';
+  });
+});
+
+function buildGameUrl(code, myTeam, modeKey) {
+  const cfg = MODE_CONFIGS[modeKey] || MODE_CONFIGS.team2v2;
+  return `online_game.html?room=${encodeURIComponent(code)}&team=${myTeam}&players=${cfg.players.join(',')}&bots=${cfg.botTeams.join(',')}&team2v2=${cfg.team2v2}`;
+}
+
+window.createHybridRoom = async function() {
+  let coins = getCoins();
+  if (coins < ENTRY_FEE) {
+    notifyUser('🪙 Low Coins', 'Room banane ke liye 50 Coins chahiye. Upar green button se Video Ad dekh kar +100 Free Coins lein!');
+    return;
   }
 
-  function createHybridRoom() {
-    let coins = getCoins();
-    if (coins < ENTRY_FEE) {
-      if (confirm('Coins kam hain! Kya aap 1 chhoti Ad dekh kar +100 Free Coins lena chahte hain?')) {
-        watchAdForFreeCoins();
-      }
-      return;
-    }
+  // Generate strictly 4-digit numeric code (1000 to 9999)
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  const cfg = MODE_CONFIGS[selectedMode] || MODE_CONFIGS.team2v2;
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+
+  try {
+    await set(ref(db, `rooms/${code}`), {
+      hybridMode: selectedMode,
+      activeTeams: cfg.players,
+      botTeams: cfg.botTeams,
+      team2v2: cfg.team2v2 === '1',
+      status: 'WAITING',
+      players: {
+        BLUE: { joined: true, isBot: false }
+      },
+      createdAt: Date.now()
+    });
 
     setCoins(coins - ENTRY_FEE);
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 4; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
     createdRoomCode = code;
     document.getElementById('generatedCodeText').textContent = code;
     document.getElementById('roomCreatedBox').style.display = 'block';
+
+    listenToHostRoom(code, cfg);
+  } catch (err) {
+    notifyUser('⚠️ Connection Error', 'Room create nahi ho paya, internet check karke dubara try karein.');
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+function listenToHostRoom(code, cfg) {
+  const roomRef = ref(db, `rooms/${code}`);
+  if (activeRoomListener) off(roomRef);
+
+  activeRoomListener = onValue(roomRef, (snap) => {
+    const data = snap.val();
+    if (!data || !data.players) return;
+
+    const neededHumans = cfg.humanTeams.length;
+    let joinedHumans = 0;
+    let slotsHtml = '';
+
+    cfg.humanTeams.forEach((teamName, idx) => {
+      const isJoined = data.players[teamName] && data.players[teamName].joined;
+      if (isJoined) joinedHumans++;
+      const label = idx === 0 ? `✅ YOU (${teamName})` : (isJoined ? `✅ FRIEND ${idx} (${teamName})` : `⏳ Friend ${idx} (${teamName})`);
+      slotsHtml += `<span class="slot-chip ${isJoined ? '' : 'waiting'}">${label}</span>`;
+    });
+
+    cfg.botTeams.forEach(botName => {
+      slotsHtml += `<span class="slot-chip">🤖 BOT (${botName})</span>`;
+    });
+
+    document.getElementById('playerSlotsList').innerHTML = slotsHtml;
+    document.getElementById('joinedCountBadge').textContent = `${joinedHumans}/${neededHumans} Joined`;
+
+    const playBtn = document.getElementById('hostPlayBtn');
+    const statusText = document.getElementById('lobbyStatusText');
+
+    if (joinedHumans >= neededHumans) {
+      statusText.textContent = '🎉 All Friends Joined! Ready!';
+      statusText.style.color = '#4ade80';
+      playBtn.disabled = false;
+      playBtn.textContent = '▶ PLAY MATCH NOW';
+    } else {
+      statusText.textContent = '⏳ Waiting for friend to join...';
+      statusText.style.color = '#facc15';
+      playBtn.disabled = true;
+      playBtn.textContent = `WAITING (${joinedHumans}/${neededHumans})...`;
+    }
+  });
+}
+
+window.hostStartMatch = async function() {
+  if (!createdRoomCode) return;
+  try {
+    await update(ref(db, `rooms/${createdRoomCode}`), { status: 'STARTED' });
+    window.location.href = buildGameUrl(createdRoomCode, 'BLUE', selectedMode);
+  } catch (e) {
+    window.location.href = buildGameUrl(createdRoomCode, 'BLUE', selectedMode);
+  }
+};
+
+window.copyRoomCode = function() {
+  if (!createdRoomCode) return;
+  navigator.clipboard?.writeText(createdRoomCode);
+  notifyUser('📋 Copied!', '4-Digit Room Code copied: ' + createdRoomCode);
+};
+
+window.shareOnWhatsApp = function() {
+  if (!createdRoomCode) return;
+  const cfg = MODE_CONFIGS[selectedMode] || MODE_CONFIGS.team2v2;
+  const msg = `🎲 Aaja 3D Ludo Arena me Voice Chat ke saath match khelte hain!\n\n🎮 Mode: *${cfg.name}*\n🔑 Room Code: *${createdRoomCode}*\n\n👇 Yahan se game download karein:\nhttps://3dludo-arena.github.io`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(waUrl, '_blank');
+};
+
+window.joinHybridRoom = async function() {
+  const code = document.getElementById('joinCodeInput').value.trim();
+  if (!/^\d{4}$/.test(code)) {
+    notifyUser('🔢 Invalid Code', 'Please 4-digit number code daalein (jaise 4829).');
+    return;
   }
 
-  function copyRoomCode() {
-    if (!createdRoomCode) return;
-    navigator.clipboard?.writeText(createdRoomCode);
-    alert('Room Code Copied: ' + createdRoomCode);
+  let coins = getCoins();
+  if (coins < ENTRY_FEE) {
+    notifyUser('🪙 Low Coins', 'Match join karne ke liye 50 Coins chahiye. Upar green button se Video Ad dekh kar +100 Free Coins lein!');
+    return;
   }
 
-  function enterLobbyRoom() {
-    if (!createdRoomCode) return;
-    window.location.href = buildGameUrl(createdRoomCode, true);
-  }
+  const joinBtn = document.getElementById('joinBtn');
+  joinBtn.disabled = true;
 
-  function joinHybridRoom() {
-    const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-    if (code.length < 4) {
-      alert('Please enter a valid 4-character Room Code.');
+  try {
+    const roomRef = ref(db, `rooms/${code}`);
+    const snap = await get(roomRef);
+    const data = snap.val();
+
+    if (!data || !data.hybridMode) {
+      notifyUser('❌ Room Not Found', 'Ye 4-digit code galat hai ya room expire ho chuka hai.');
+      joinBtn.disabled = false;
       return;
     }
 
-    let coins = getCoins();
-    if (coins < ENTRY_FEE) {
-      if (confirm('Coins kam hain! Kya aap 1 chhoti Ad dekh kar +100 Free Coins lena chahte hain?')) {
-        watchAdForFreeCoins();
+    const hostMode = data.hybridMode;
+    const cfg = MODE_CONFIGS[hostMode] || MODE_CONFIGS.team2v2;
+    const playersObj = data.players || {};
+
+    // Find next open human slot (GREEN, or YELLOW for 3-friend mode)
+    let assignedTeam = null;
+    for (let i = 1; i < cfg.humanTeams.length; i++) {
+      const candidate = cfg.humanTeams[i];
+      if (!playersObj[candidate] || !playersObj[candidate].joined) {
+        assignedTeam = candidate;
+        break;
       }
+    }
+
+    if (!assignedTeam) {
+      notifyUser('🚫 Room Full', 'Is room me saare friends pehle hi join ho chuke hain!');
+      joinBtn.disabled = false;
       return;
     }
+
+    await update(ref(db, `rooms/${code}/players/${assignedTeam}`), {
+      joined: true,
+      isBot: false
+    });
 
     setCoins(coins - ENTRY_FEE);
-    window.location.href = buildGameUrl(code, false);
+    document.getElementById('guestWaitingNote').style.display = 'block';
+    document.getElementById('guestWaitingNote').textContent = `✅ Joined as ${assignedTeam} (${cfg.name})! Host ke PLAY dabate hi game shuru hoga...`;
+
+    // Automatically enter exact same mode as soon as host clicks PLAY
+    onValue(roomRef, (liveSnap) => {
+      const liveData = liveSnap.val();
+      if (liveData && liveData.status === 'STARTED') {
+        window.location.href = buildGameUrl(code, assignedTeam, hostMode);
+      }
+    });
+  } catch (err) {
+    notifyUser('⚠️ Error', 'Join karte waqt network error aaya, dubara try karein.');
+    joinBtn.disabled = false;
   }
+};
 </script>
 </body>
 </html>
