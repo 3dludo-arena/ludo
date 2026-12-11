@@ -1,5 +1,5 @@
 // ========================================================
-// 3D LUDO ARENA - SMART FILL ADMOB ENGINE (BANNER + VIDEO + INTERSTITIAL FALLBACK)
+// 3D LUDO ARENA - HIGH-FILL ADMOB ENGINE (BANNER + REWARD + INTERSTITIAL)
 // ========================================================
 
 const ADMOB_UNITS = {
@@ -15,7 +15,6 @@ let listenersAttached = false;
 let isBannerVisible = false;
 let isBannerRequestInFlight = false;
 let bannerRetryTimer = null;
-let bannerFailCount = 0;
 
 let isInterstitialLoaded = false;
 let isInterstitialLoading = false;
@@ -89,7 +88,7 @@ function attachAdMobListeners(AdMob) {
     AdMob.addListener('bannerAdLoaded', () => {
         isBannerVisible = true;
         isBannerRequestInFlight = false;
-        bannerFailCount = 0;
+        applyDynamicBannerPadding(52);
         if (bannerRetryTimer) clearTimeout(bannerRetryTimer);
     });
 
@@ -102,9 +101,8 @@ function attachAdMobListeners(AdMob) {
     AdMob.addListener('bannerAdFailedToLoad', () => {
         isBannerVisible = false;
         isBannerRequestInFlight = false;
-        bannerFailCount++;
         applyDynamicBannerPadding(0);
-        if (bannerFailCount <= 6) scheduleBannerRetry(15000);
+        scheduleBannerRetry(10000);
     });
 
     AdMob.addListener('interstitialAdLoaded', () => {
@@ -116,20 +114,19 @@ function attachAdMobListeners(AdMob) {
         isInterstitialLoaded = false;
         isInterstitialLoading = false;
         pendingInterstitialRewardCb = null;
-        setTimeout(preloadAdMobInterstitial, 15000);
+        setTimeout(preloadAdMobInterstitial, 8000);
     });
 
     AdMob.addListener('interstitialAdDismissed', () => {
         isInterstitialLoaded = false;
         isInterstitialLoading = false;
         showAdMobBottomBanner();
-        // Grant coins ONLY after user watches and closes the fallback Interstitial Ad
         if (typeof pendingInterstitialRewardCb === 'function') {
             const cb = pendingInterstitialRewardCb;
             pendingInterstitialRewardCb = null;
             cb();
         }
-        setTimeout(preloadAdMobInterstitial, 2000);
+        setTimeout(preloadAdMobInterstitial, 1500);
     });
 
     const onRewardLoaded = () => {
@@ -140,7 +137,7 @@ function attachAdMobListeners(AdMob) {
         isRewardedLoaded = false;
         isRewardedLoading = false;
         showAdMobBottomBanner();
-        setTimeout(preloadAdMobRewarded, 15000);
+        setTimeout(preloadAdMobRewarded, 10000);
     };
     const onRewardEarnedEvent = () => {
         rewardGrantedFlag = true;
@@ -189,8 +186,8 @@ async function initAdMobEngine() {
     }
 
     showAdMobBottomBanner();
-    setTimeout(preloadAdMobInterstitial, 1000);
-    setTimeout(preloadAdMobRewarded, 1800);
+    setTimeout(preloadAdMobInterstitial, 800);
+    setTimeout(preloadAdMobRewarded, 1500);
     return true;
 }
 
@@ -223,7 +220,7 @@ async function showAdMobBottomBanner() {
     try {
         await AdMob.showBanner({
             adId: ADMOB_UNITS.bannerId,
-            adSize: 'ADAPTIVE_BANNER',
+            adSize: 'BANNER',
             position: 'BOTTOM_CENTER',
             margin: dynamicMargin,
             isTesting: USE_TEST_ADS
@@ -233,14 +230,13 @@ async function showAdMobBottomBanner() {
     } catch (err) {
         isBannerVisible = false;
         isBannerRequestInFlight = false;
-        bannerFailCount++;
-        if (bannerFailCount <= 6) scheduleBannerRetry(15000);
+        scheduleBannerRetry(10000);
     }
 }
 
 async function preloadAdMobInterstitial() {
     const AdMob = getAdMobPlugin();
-    if (!AdMob || isInterstitialLoaded || isInterstitialLoading) return false;
+    if (!AdMob || isInterstitialLoaded || isInterstitialLoading) return isInterstitialLoaded;
     isInterstitialLoading = true;
     try {
         await AdMob.prepareInterstitial({
@@ -259,7 +255,7 @@ async function preloadAdMobInterstitial() {
 
 async function preloadAdMobRewarded() {
     const AdMob = getAdMobPlugin();
-    if (!AdMob || isRewardedLoaded || isRewardedLoading) return false;
+    if (!AdMob || isRewardedLoaded || isRewardedLoading) return isRewardedLoaded;
     isRewardedLoading = true;
     try {
         await AdMob.prepareRewardVideoAd({
@@ -301,6 +297,22 @@ window.showPostMatchSocialAd = function () {
     window.showAdMobInterstitial();
 };
 
+// Helper to wait up to maxMs until either Rewarded or Interstitial becomes ready
+function waitForAnyAdReady(maxMs = 2500) {
+    return new Promise((resolve) => {
+        const start = Date.now();
+        const check = setInterval(() => {
+            if (isRewardedLoaded || isInterstitialLoaded) {
+                clearInterval(check);
+                resolve(true);
+            } else if (Date.now() - start >= maxMs) {
+                clearInterval(check);
+                resolve(false);
+            }
+        }, 200);
+    });
+}
+
 window.showAdMobRewarded = async function (onRewardEarned) {
     const AdMob = getAdMobPlugin();
     if (!AdMob) {
@@ -308,11 +320,14 @@ window.showAdMobRewarded = async function (onRewardEarned) {
         return;
     }
 
-    // 1. Try Rewarded Video First
-    if (!isRewardedLoaded) {
-        await preloadAdMobRewarded();
+    // Trigger both preloads if neither is ready yet
+    if (!isRewardedLoaded && !isInterstitialLoaded) {
+        preloadAdMobRewarded();
+        preloadAdMobInterstitial();
+        await waitForAnyAdReady(2500);
     }
 
+    // 1. Try Rewarded Video First
     if (isRewardedLoaded) {
         try {
             rewardGrantedFlag = false;
@@ -335,11 +350,7 @@ window.showAdMobRewarded = async function (onRewardEarned) {
         }
     }
 
-    // 2. Smart Fallback: Show Interstitial Ad & grant coins ONLY when dismissed
-    if (!isInterstitialLoaded) {
-        await preloadAdMobInterstitial();
-    }
-
+    // 2. Fallback to Interstitial Ad (which is already working reliably)
     if (isInterstitialLoaded) {
         try {
             pendingInterstitialRewardCb = (typeof onRewardEarned === 'function') ? onRewardEarned : null;
@@ -355,7 +366,7 @@ window.showAdMobRewarded = async function (onRewardEarned) {
         }
     }
 
-    window.showGamePopup('🎬 Ad Loading', 'Abhi koi Ad available nahi hai, 10 second baad dubara try karein.');
+    window.showGamePopup('🎬 Ad Loading', 'Ad server se load ho rahi hai, 5 second baad dubara click karein.');
 };
 
 document.addEventListener('click', async (e) => {
@@ -379,7 +390,7 @@ const bootPoller = setInterval(async () => {
 }, 500);
 
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !isBannerVisible && bannerFailCount <= 6) {
+    if (!document.hidden && !isBannerVisible) {
         isBannerRequestInFlight = false;
         showAdMobBottomBanner();
     }
