@@ -20,6 +20,8 @@
                     <span id="mic-label">🎙️ Mic</span>
                     <span id="mic-bars" class="mic-bars"><i></i><i></i><i></i></span>
                 </button>
+                <!-- Hidden dummy home-btn so game.js never crashes -->
+                <button id="home-btn" class="icon-btn hidden" style="display:none !important;" title="Home">🏠</button>
                 <button id="mute-btn" class="icon-btn" title="Sound">🔊</button>
             </div>
         </header>
@@ -64,6 +66,11 @@
                         <span class="card-sub">Watch Quick Ad</span>
                     </button>
                 </div>
+
+                <!-- Back to Shadiva Arena Hub Button -->
+                <button type="button" onclick="window.location.href='../index.html'" class="action-card" style="background:rgba(15,23,42,0.9); border:1.5px solid rgba(255,255,255,0.28); margin-top:4px; padding:12px;">
+                    <span class="card-title" style="color:#f8fafc;">← BACK TO HUB</span>
+                </button>
             </div>
         </section>
 
