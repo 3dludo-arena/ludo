@@ -482,3 +482,62 @@ html, body {
 }
 
 .trophy-icon { font-size: 56px; margin-bottom: 8px; }
+/* === LUDO THEME BACKGROUND + CLEAN HEADER + BOARD FIT === */
+html, body, #app {
+    background: radial-gradient(circle at top, #132c59 0%, #09132e 55%, #030712 100%) !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+}
+
+#top-bar {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    padding: 8px 12px !important;
+    justify-content: space-between !important;
+}
+
+/* Ludo-style Mic Button */
+#mic-btn {
+    border-radius: 20px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    border: 1.5px solid #38bdf8 !important;
+    background: rgba(15, 23, 42, 0.9) !important;
+    color: #f8fafc !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+#mic-btn.mic-on {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.22) !important;
+    color: #34d399 !important;
+}
+
+/* Board ko katne se bachane ke liye */
+#three-stage {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    padding: 6px 4px !important;
+    box-sizing: border-box !important;
+}
+#three-stage canvas {
+    max-width: 96vw !important;
+    max-height: 58vh !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+
+/* Banner ad ke upar slider */
+.bottom-deck {
+    margin-bottom: 64px !important;
+    position: relative !important;
+    z-index: 20 !important;
+}

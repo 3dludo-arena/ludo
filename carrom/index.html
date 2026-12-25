@@ -4,27 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Royal Carrom 3D</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=4">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="../capacitor.js"></script>
     <script src="../ads.js?v=8"></script>
 </head>
 <body oncontextmenu="return false;">
     <div id="app">
-        <!-- Top Header -->
+        <!-- Clean Minimal Top Header -->
         <header id="top-bar">
-            <div style="display:flex;align-items:center;gap:8px;">
-                <button type="button" onclick="window.location.href='../index.html'" class="icon-btn" style="padding:6px 12px;font-weight:800;border-radius:10px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.25);color:#fff;cursor:pointer;">← Back</button>
-                <div class="brand">👑 ROYAL CARROM 3D</div>
-            </div>
-            <div class="top-right">
+            <div class="top-right" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
                 <button id="name-btn" class="icon-btn name-pill" title="Edit Player Name">👤 <span id="player-name-display">Sahil</span></button>
                 <div class="coin-pill">🪙 <span id="coin-count">300</span></div>
                 <button id="mic-btn" class="icon-btn mic-off hidden" title="Live Voice Mic">
                     <span id="mic-label">🎙️ Mic</span>
                     <span id="mic-bars" class="mic-bars"><i></i><i></i><i></i></span>
                 </button>
-                <button id="home-btn" class="icon-btn hidden" title="Home">🏠</button>
                 <button id="mute-btn" class="icon-btn" title="Sound">🔊</button>
             </div>
         </header>
