@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>3D Ludo Arena - Select Mode</title>
     <script src="capacitor.js"></script>
-    <script src="ads.js?v=4"></script>
+    <script src="ads.js?v=6"></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,28 +41,58 @@
             font-size: 9px; color: #713f12; font-weight: 900;
         }
 
-        /* === TOP LUDO HERO BOX === */
+        /* === TOP LUDO SQUARE HERO BOX WITH IMAGE === */
         .ludo-hero-box {
-            width: 100%; max-width: 440px;
-            background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
-            border: 2px solid #38bdf8;
+            width: 190px;
+            aspect-ratio: 1 / 1;
+            background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 100%);
+            border: 2.5px solid #38bdf8;
             border-radius: 22px;
-            padding: 16px 18px;
-            display: flex; align-items: center; justify-content: space-between;
-            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
-            margin-bottom: 14px;
+            padding: 12px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+            margin: 0 auto 14px auto;
+            position: relative;
         }
-        .hero-left { display: flex; flex-direction: column; gap: 4px; }
         .hero-tag {
-            background: #ef4444; color: #fff; font-size: 9px; font-weight: 900;
-            padding: 3px 8px; border-radius: 8px; width: fit-content; letter-spacing: 0.5px;
+            position: absolute;
+            top: 10px;
+            right: -2px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 8px 0 0 8px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+        .hero-img {
+            width: 118px;
+            height: 118px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1.5px solid rgba(255,255,255,0.22);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+            margin-top: 4px;
         }
         .hero-title {
-            font-size: 22px; font-weight: 900; color: #fef08a;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            font-size: 16px;
+            font-weight: 900;
+            color: #fef08a;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+            margin-top: 4px;
         }
-        .hero-sub { font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
-        .hero-dice { font-size: 52px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65)); }
+        .hero-sub {
+            font-size: 10px;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
 
         /* === MODES === */
         .boxes-container {
@@ -171,14 +201,14 @@
         </div>
     </div>
 
-    <!-- TOP LUDO BOX -->
+    <!-- TOP LUDO SQUARE BOX -->
     <div class="ludo-hero-box">
-        <div class="hero-left">
-            <span class="hero-tag">POPULAR</span>
+        <span class="hero-tag">POPULAR</span>
+        <img src="./l1.png" alt="3D Ludo Arena" class="hero-img">
+        <div>
             <div class="hero-title">3D LUDO ARENA</div>
-            <div class="hero-sub">Select a mode &amp; start playing</div>
+            <div class="hero-sub">Select a mode &amp; play</div>
         </div>
-        <div class="hero-dice">🎲</div>
     </div>
 
     <!-- SAME MODES -->
