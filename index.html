@@ -2,219 +2,576 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Royal Carrom 3D</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="../capacitor.js"></script>
-    <script src="../ads.js?v=8"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Shadiva Arena - Games Hub</title>
+    <script src="capacitor.js"></script>
+    <script src="profile_setup.js?v=8"></script>
+    <script src="ads.js?v=8"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: radial-gradient(circle at top, #132c59 0%, #09132e 55%, #030712 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            overflow-x: hidden;
+            padding: 12px 12px 128px 12px;
+            color: #fff;
+        }
+
+        #profile-stats-bar { display: none !important; }
+
+        /* === TOP HEADER === */
+        .top-global-header {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.92);
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            z-index: 20;
+        }
+        .profile-area { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+        .avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+        .avatar-img {
+            width: 42px; height: 42px; border-radius: 12px;
+            border: 2px solid #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+            background: linear-gradient(135deg, #0284c7, #1e40af);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .lvl-badge {
+            position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff; font-size: 8px; font-weight: 900;
+            padding: 1px 6px; border-radius: 8px; border: 1px solid #fff;
+        }
+        .player-info { display: flex; flex-direction: column; gap: 3px; }
+        .player-name-row { display: flex; align-items: center; gap: 4px; }
+        .player-name {
+            font-size: 13.5px; font-weight: 800; color: #f8fafc;
+            max-width: 95px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .gear-btn { background: transparent; border: none; color: #facc15; font-size: 12px; cursor: pointer; }
+        .xp-bar-wrap {
+            width: 80px; height: 5px; background: #1e293b;
+            border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+        }
+        .xp-bar-fill {
+            height: 100%; width: 45%;
+            background: linear-gradient(90deg, #10b981, #4ade80);
+            border-radius: 4px;
+        }
+
+        .currency-cluster { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .currency-capsule {
+            background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(250, 204, 21, 0.35);
+            padding: 5px 10px; border-radius: 14px;
+            display: flex; align-items: center; gap: 5px;
+            font-size: 12.5px; font-weight: 900; color: #fef08a;
+        }
+        .coin-icon {
+            width: 16px; height: 16px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef08a 0%, #eab308 60%, #a16207 100%);
+            border: 1px solid #fff; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 9px; color: #713f12; font-weight: 900;
+        }
+        .btn-free-reward {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff; border: 1.5px solid #34d399;
+            padding: 5px 11px; border-radius: 14px;
+            font-size: 11px; font-weight: 900; cursor: pointer;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.4);
+        }
+        .btn-free-reward:active { transform: scale(0.95); }
+
+        /* === HUB LOGO === */
+        .hub-hero {
+            width: 100%; max-width: 440px;
+            text-align: center;
+            padding: 16px 10px 10px;
+        }
+        .hub-crown { font-size: 26px; line-height: 1; filter: drop-shadow(0 0 10px rgba(250,204,21,0.7)); }
+        .hub-title {
+            font-size: 32px; font-weight: 900; letter-spacing: 1px;
+            background: linear-gradient(180deg, #fef08a 0%, #f59e0b 60%, #b45309 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.85));
+            line-height: 1.05;
+        }
+        .hub-subtitle {
+            font-size: 10px; font-weight: 800; letter-spacing: 1.8px;
+            color: #94a3b8; margin-top: 4px; text-transform: uppercase;
+        }
+
+        /* === DAILY REWARD BAR === */
+        .hub-container {
+            width: 100%; max-width: 440px;
+            display: flex; flex-direction: column; gap: 14px;
+        }
+        #daily-status-btn {
+            width: 100%; padding: 11px 14px; border-radius: 16px;
+            border: 1.5px solid #facc15;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.1));
+            color: #fef08a; font-size: 13px; font-weight: 900;
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer; box-shadow: 0 0 20px rgba(250, 204, 21, 0.18);
+        }
+        #daily-status-btn.locked {
+            border-color: rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.88);
+            color: #94a3b8; cursor: default; box-shadow: none;
+        }
+        #daily-timer-pill {
+            font-size: 11.5px; font-weight: 900;
+            padding: 5px 11px; border-radius: 10px;
+            background: linear-gradient(135deg, #facc15, #f59e0b);
+            color: #0f172a;
+        }
+        #daily-status-btn.locked #daily-timer-pill {
+            background: rgba(0,0,0,0.45); color: #38bdf8; font-family: monospace;
+        }
+
+        /* === SECTION DIVIDER === */
+        .section-divider {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 12.5px; font-weight: 900; color: #f8fafc;
+            letter-spacing: 1px; text-transform: uppercase;
+        }
+        .section-divider::before, .section-divider::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(250,204,21,0.5), transparent);
+        }
+
+        /* === GAME CARDS WITH PNG ARTWORK === */
+        .games-grid-top {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        .game-card {
+            position: relative; border-radius: 20px; padding: 12px 10px 10px;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            text-align: center; cursor: pointer; overflow: hidden;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            min-height: 205px;
+        }
+        .game-card:active { transform: scale(0.97); }
+
+        .card-ludo {
+            background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 100%);
+            border: 2px solid #38bdf8;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+        }
+        .card-carrom {
+            background: linear-gradient(180deg, #9a3412 0%, #1c1917 100%);
+            border: 2px solid #fb7185;
+            box-shadow: 0 10px 25px rgba(251, 113, 133, 0.22);
+        }
+        .card-snake {
+            background: linear-gradient(180deg, #0f766e 0%, #042f2e 100%);
+            border: 2px solid #2dd4bf;
+            box-shadow: 0 10px 25px rgba(45, 212, 191, 0.22);
+            min-height: 175px;
+        }
+
+        .card-badge {
+            position: absolute; top: 10px; right: 0;
+            font-size: 8.5px; font-weight: 900;
+            padding: 3px 9px; border-radius: 8px 0 0 8px;
+            letter-spacing: 0.4px; text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            z-index: 5;
+        }
+        .badge-popular { background: #ef4444; color: #fff; }
+        .badge-online { background: #0284c7; color: #fff; }
+        .badge-soon { background: #10b981; color: #fff; }
+
+        .card-title {
+            font-size: 15px; font-weight: 900; color: #fef08a;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+            line-height: 1.15; z-index: 2;
+        }
+        .card-artwork-img {
+            width: 100%;
+            height: 118px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 6px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+            display: block;
+        }
+        .card-snake .card-artwork-img {
+            height: 110px;
+            max-width: 240px;
+        }
+        .play-pill-btn {
+            width: 100%; padding: 9px 10px; border: none; border-radius: 12px;
+            font-size: 13px; font-weight: 900; color: #fff;
+            letter-spacing: 0.6px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+        }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); border: 1px solid #fef08a; }
+        .btn-blue { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: 1px solid #7dd3fc; }
+        .btn-green { background: linear-gradient(135deg, #10b981, #059669); border: 1px solid #6ee7b7; }
+
+        /* === BOTTOM NAVIGATION BAR === */
+        .bottom-nav {
+            position: fixed; bottom: 52px; left: 0; width: 100%;
+            background: rgba(10, 18, 38, 0.96);
+            border-top: 1px solid rgba(255,255,255,0.14);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 8px 0; z-index: 999;
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            color: #94a3b8; font-size: 11px; font-weight: 800; cursor: pointer;
+            padding: 4px 0; border: none; background: transparent;
+        }
+        .nav-item.active { color: #facc15; }
+        .nav-icon { font-size: 18px; }
+
+        /* === MODALS === */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(10px); display: none;
+            align-items: center; justify-content: center; z-index: 2147483000;
+        }
+        .modal-card {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            padding: 20px; border-radius: 22px;
+            border: 2px solid rgba(255,255,255,0.18);
+            width: 88%; max-width: 330px;
+            display: flex; flex-direction: column; gap: 12px; text-align: center;
+        }
+        .modal-title { font-size: 18px; font-weight: 900; color: #f8fafc; }
+
+        .profile-stats-box {
+            display: flex; align-items: center; justify-content: space-around; gap: 8px;
+            padding: 12px 10px; background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 14px;
+        }
+        .stat-item { flex: 1; }
+        .stat-num { font-size: 18px; font-weight: 900; line-height: 1.1; }
+        .stat-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-top: 2px; }
+        .stat-divider { width: 1px; height: 26px; background: rgba(255,255,255,0.15); }
+
+        .avatar-picker { display: flex; justify-content: center; gap: 8px; }
+        .avatar-choice {
+            font-size: 26px; width: 46px; height: 46px;
+            display: flex; align-items: center; justify-content: center;
+            background: #334155; border-radius: 12px; cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .avatar-choice.active { border-color: #f59e0b; background: #1e40af; }
+        .form-input {
+            padding: 10px 14px; background: #0f172a;
+            border: 1.5px solid #475569; border-radius: 10px;
+            color: #fff; font-size: 14px; font-weight: 700; outline: none; width: 100%;
+        }
+        .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+        .btn-modal-save { flex: 1; padding: 11px; background: #10b981; color: #fff; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+        .btn-modal-close { flex: 1; padding: 11px; background: #475569; color: #fff; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    </style>
 </head>
-<body oncontextmenu="return false;">
-    <div id="app">
-        <!-- Top Header -->
-        <header id="top-bar">
-            <div style="display:flex;align-items:center;gap:8px;">
-                <button type="button" onclick="window.location.href='../index.html'" class="icon-btn" style="padding:6px 12px;font-weight:800;border-radius:10px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.25);color:#fff;cursor:pointer;">← Back</button>
-                <div class="brand">👑 ROYAL CARROM 3D</div>
+<body>
+
+    <!-- TOP HEADER -->
+    <div class="top-global-header">
+        <div class="profile-area" onclick="openProfileModal()">
+            <div class="avatar-wrap">
+                <div class="avatar-img" id="ui-avatar">🧑‍🎤</div>
+                <span class="lvl-badge" id="ui-lvl">Lv.1</span>
             </div>
-            <div class="top-right">
-                <button id="name-btn" class="icon-btn name-pill" title="Edit Player Name">👤 <span id="player-name-display">Sahil</span></button>
-                <div class="coin-pill">🪙 <span id="coin-count">300</span></div>
-                <button id="mic-btn" class="icon-btn mic-off hidden" title="Live Voice Mic">
-                    <span id="mic-label">🎙️ Mic</span>
-                    <span id="mic-bars" class="mic-bars"><i></i><i></i><i></i></span>
-                </button>
-                <button id="home-btn" class="icon-btn hidden" title="Home">🏠</button>
-                <button id="mute-btn" class="icon-btn" title="Sound">🔊</button>
+            <div class="player-info">
+                <div class="player-name-row">
+                    <span class="player-name" id="ui-name">Player 1</span>
+                    <button type="button" class="gear-btn" title="Edit Profile">⚙️</button>
+                </div>
+                <div class="xp-bar-wrap"><div class="xp-bar-fill" id="ui-xp"></div></div>
             </div>
-        </header>
+        </div>
 
-        <!-- Home Screen -->
-        <section id="home-screen" class="screen">
-            <div class="hero-card">
-                <div class="crown-badge">👑</div>
-                <h1>ROYAL CARROM 3D</h1>
-                <p>2.5D Tournament Physics • 20 Pts Disc • 50 Pts Queen</p>
+        <div class="currency-cluster">
+            <div class="currency-capsule" title="Coins">
+                <span class="coin-icon">C</span>
+                <span id="ui-coins">200</span>
             </div>
-
-            <div class="menu-stack">
-                <button id="btn-online" class="action-card green-card">
-                    <span class="card-title">🌐 ONLINE 1v1 ARENA (🪙 50 Entry)</span>
-                    <span class="card-sub">Live Mic + Win 100 Coins • Quit Fine: 50 Coins</span>
-                </button>
-
-                <div class="split-row">
-                    <button id="btn-create-room" class="action-card red-card">
-                        <span class="card-title">➕ CREATE ROOM</span>
-                        <span class="card-sub">Code + Invite Link + Mic</span>
-                    </button>
-                    <button id="btn-join-room" class="action-card blue-card">
-                        <span class="card-title">🔗 JOIN ROOM</span>
-                        <span class="card-sub">Enter 4-Digit Code</span>
-                    </button>
-                </div>
-
-                <button id="btn-offline" class="action-card amber-card">
-                    <span class="card-title">🎮 OFFLINE MODE (FREE)</span>
-                    <span class="card-sub">vs Computer (AI) or Pass &amp; Play (180° Rotate)</span>
-                </button>
-
-                <div class="split-row">
-                    <button id="btn-shop" class="action-card purple-card">
-                        <span class="card-title">🎯 STRIKER SHOP</span>
-                        <span class="card-sub">Unlock Royal Skins</span>
-                    </button>
-                    <button id="btn-free-coins" class="action-card gold-card">
-                        <span class="card-title">📺 +150 COINS</span>
-                        <span class="card-sub">Watch Quick Ad</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Player Name Modal -->
-        <section id="name-screen" class="screen hidden">
-            <div class="modal-box">
-                <h2>👤 Set Your Player Name</h2>
-                <p class="muted">Displayed on scoreboard in Online &amp; Offline matches:</p>
-                <input type="text" id="player-name-input" maxlength="14" placeholder="Enter your name">
-                <div class="modal-btns">
-                    <button id="save-name-btn" class="primary-btn">SAVE NAME ✓</button>
-                    <button class="back-btn" data-to="home">CANCEL</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Quit / Skip Penalty Modal -->
-        <section id="quit-screen" class="screen hidden">
-            <div class="modal-box">
-                <h2>⚠️ Leave Match?</h2>
-                <p class="muted">Leaving an Online / Room match midway applies a <strong>50 Coins</strong> skip penalty!</p>
-                <div class="modal-btns">
-                    <button id="confirm-quit-btn" class="danger-btn">QUIT &amp; PAY 50 COINS FINE</button>
-                    <button id="cancel-quit-btn" class="primary-btn">RESUME MATCH ▶</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Offline Setup Modal -->
-        <section id="offline-screen" class="screen hidden">
-            <div class="modal-box">
-                <h2>Offline Match Setup</h2>
-                <div class="toggle-row">
-                    <button class="opt-btn active" data-mode="ai">🤖 vs Computer</button>
-                    <button class="opt-btn" data-mode="local">👥 Pass &amp; Play</button>
-                </div>
-
-                <div id="ai-diff-box" class="diff-section">
-                    <label>AI Difficulty</label>
-                    <div class="toggle-row">
-                        <button class="diff-btn" data-diff="easy">Easy</button>
-                        <button class="diff-btn active" data-diff="medium">Medium</button>
-                        <button class="diff-btn" data-diff="hard">Pro</button>
-                    </div>
-                </div>
-
-                <div class="modal-btns">
-                    <button id="start-offline-btn" class="primary-btn">PLAY MATCH ▶</button>
-                    <button class="back-btn" data-to="home">BACK</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Private Room Modal -->
-        <section id="room-screen" class="screen hidden">
-            <div class="modal-box">
-                <h2 id="room-modal-title">Private Room</h2>
-                <div id="create-room-view">
-                    <p class="muted">Share Code or Invite Link (Entry: 🪙 50 Coins):</p>
-                    <div id="room-code-display" class="code-box">4829</div>
-                    <button id="copy-link-btn" class="link-btn">📋 COPY INVITE LINK</button>
-                    <button id="start-room-btn" class="primary-btn">START ROOM MATCH ▶</button>
-                </div>
-                <div id="join-room-view" class="hidden">
-                    <p class="muted">Enter 4-digit room code (Entry: 🪙 50 Coins):</p>
-                    <input type="text" id="room-code-input" maxlength="4" placeholder="e.g. 4829">
-                    <button id="confirm-join-btn" class="primary-btn">JOIN &amp; PLAY ▶</button>
-                </div>
-                <div class="modal-btns">
-                    <button class="back-btn" data-to="home">CANCEL</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Striker Shop Modal -->
-        <section id="shop-screen" class="screen hidden">
-            <div class="modal-box wide-modal">
-                <h2>🎯 Striker Armory</h2>
-                <div id="striker-list" class="shop-grid"></div>
-                <div class="modal-btns">
-                    <button class="back-btn" data-to="home">DONE</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Matchmaking Screen -->
-        <section id="matchmaking-screen" class="screen hidden">
-            <div class="modal-box">
-                <div class="loader-ring"></div>
-                <h2>Finding Rival...</h2>
-                <p id="match-msg" class="muted">Entry: 50 Coins • Connecting Live Mic</p>
-            </div>
-        </section>
-
-        <!-- Active 2.5D Game Screen -->
-        <section id="game-screen" class="screen hidden">
-            <div class="hud-bar">
-                <div id="p1-pill" class="player-tag active">
-                    <span class="dot white"></span>
-                    <div>
-                        <div id="p1-label" class="p-title">Sahil (White)</div>
-                        <div id="p1-score" class="p-pts">0 Pts (0/9)</div>
-                    </div>
-                </div>
-
-                <div id="status-badge" class="status-chip">YOUR TURN</div>
-
-                <div id="p2-pill" class="player-tag">
-                    <div class="align-right">
-                        <div id="p2-label" class="p-title">Bot (Black)</div>
-                        <div id="p2-score" class="p-pts">0 Pts (0/9)</div>
-                    </div>
-                    <span class="dot black"></span>
-                </div>
-            </div>
-
-            <!-- Three.js 2.5D Viewport + Center Toast Overlay -->
-            <div id="three-stage">
-                <div id="center-toast" class="center-toast hidden">⚠️ FOUL! -20 Pts • 1 Disc Returned</div>
-            </div>
-
-            <!-- Bottom Striker Slider & Pro Aim Boost -->
-            <div class="bottom-deck">
-                <div class="slider-wrap">
-                    <span>◀</span>
-                    <input type="range" id="striker-slider" min="-146" max="146" value="0">
-                    <span>▶</span>
-                </div>
-                <button id="pro-aim-btn" class="boost-btn">📺 Pro Aim</button>
-            </div>
-        </section>
-
-        <!-- Victory Modal -->
-        <section id="win-screen" class="screen hidden">
-            <div class="modal-box">
-                <div class="trophy-icon">🏆</div>
-                <h1 id="win-title">YOU WIN!</h1>
-                <p id="win-sub" class="muted">+100 Coins Earned</p>
-                <div class="modal-btns">
-                    <button id="rematch-btn" class="primary-btn">PLAY AGAIN</button>
-                    <button class="back-btn" data-to="home">MAIN MENU</button>
-                </div>
-            </div>
-        </section>
+            <button type="button" class="btn-free-reward" onclick="startWatchingAd()">+ Free</button>
+        </div>
     </div>
 
-    <script src="game.js"></script>
+    <!-- HERO LOGO -->
+    <div class="hub-hero">
+        <div class="hub-crown">👑</div>
+        <div class="hub-title">SHADIVA ARENA</div>
+        <div class="hub-subtitle">Ludo • Carrom • Snake &amp; Ladder</div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="hub-container">
+        <button type="button" id="daily-status-btn" onclick="openDailyRewardIfReady()">
+            <span id="daily-status-label">🎁 Daily Reward Ready!</span>
+            <span id="daily-timer-pill">CLAIM +50</span>
+        </button>
+
+        <div class="section-divider">🔥 Select Game To Play 🔥</div>
+
+        <!-- 2 BIG CARDS: LUDO (l1.png) & CARROM (ca1.png) -->
+        <div class="games-grid-top">
+            <div class="game-card card-ludo" onclick="openLudoLobby()">
+                <div class="card-badge badge-popular">Popular</div>
+                <div class="card-title">3D LUDO<br>ARENA</div>
+                <img src="./l1.png" alt="3D Ludo Arena" class="card-artwork-img">
+                <button type="button" class="play-pill-btn btn-gold">PLAY 🎲</button>
+            </div>
+
+            <div class="game-card card-carrom" onclick="openCarromGame()">
+                <div class="card-badge badge-online">Live</div>
+                <div class="card-title">ROYAL<br>CARROM 3D</div>
+                <img src="./ca1.png" alt="Royal Carrom 3D" class="card-artwork-img">
+                <button type="button" class="play-pill-btn btn-blue">PLAY 🎯</button>
+            </div>
+        </div>
+
+        <!-- FULL-WIDTH CARD: SNAKE & LADDER (s1.png) -->
+        <div class="game-card card-snake" onclick="openSnakeLadder()">
+            <div class="card-badge badge-soon">Coming Soon</div>
+            <div class="card-title" style="font-size:17px;">✨ 3D SNAKE &amp; LADDER ✨</div>
+            <img src="./s1.png" alt="3D Snake and Ladder" class="card-artwork-img">
+            <button type="button" class="play-pill-btn btn-gold" style="max-width:190px;">COMING SOON 🎲</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <div class="bottom-nav">
+        <button type="button" class="nav-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" onclick="openLudoLobby()">
+            <span class="nav-icon">🎲</span>
+            <span>Ludo</span>
+        </button>
+        <button type="button" class="nav-item" onclick="openCarromGame()">
+            <span class="nav-icon">🎯</span>
+            <span>Carrom</span>
+        </button>
+    </div>
+
+    <!-- PROFILE MODAL (STATS INSIDE) -->
+    <div id="profile-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-title">Edit Profile</div>
+
+            <div class="profile-stats-box">
+                <div class="stat-item">
+                    <div class="stat-num" id="ui-matches-played" style="color: #f8fafc;">0</div>
+                    <div class="stat-lbl" style="color: #94a3b8;">Played</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-num" id="ui-matches-wins" style="color: #4ade80;">0</div>
+                    <div class="stat-lbl" style="color: #86efac;">Wins</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-num" id="ui-matches-losses" style="color: #f87171;">0</div>
+                    <div class="stat-lbl" style="color: #fca5a5;">Losses</div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px; text-align:left;">
+                <label style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Choose Avatar</label>
+                <div class="avatar-picker">
+                    <div class="avatar-choice" onclick="selectAvatar('🧑‍🎤')">🧑‍🎤</div>
+                    <div class="avatar-choice" onclick="selectAvatar('🥷')">🥷</div>
+                    <div class="avatar-choice" onclick="selectAvatar('👑')">👑</div>
+                    <div class="avatar-choice" onclick="selectAvatar('🦁')">🦁</div>
+                    <div class="avatar-choice" onclick="selectAvatar('🤖')">🤖</div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:6px; text-align:left;">
+                <label style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Player Name</label>
+                <input type="text" id="edit-player-name" class="form-input" maxlength="12" placeholder="Enter name">
+            </div>
+
+            <div class="modal-btns">
+                <button type="button" class="btn-modal-save" onclick="saveProfileData()">SAVE</button>
+                <button type="button" class="btn-modal-close" onclick="closeProfileModal()">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DAILY REWARD MODAL -->
+    <div id="daily-modal" class="modal-overlay">
+        <div class="modal-card" style="border-color:#facc15;">
+            <div style="font-size:42px;">🎁</div>
+            <h2 style="font-size:21px; font-weight:900; color:#facc15;">Daily Reward!</h2>
+            <p style="font-size:13px; color:#cbd5e1;">Open the app every 24 hours to claim free coins!</p>
+            <div style="font-size:20px; font-weight:900; color:#facc15; margin:6px 0;">+50 Coins</div>
+            <button type="button" class="play-pill-btn btn-green" onclick="claimDailyReward()">CLAIM 50 COINS 🎉</button>
+        </div>
+    </div>
+
+<script>
+const PROFILE_KEY = "ludo_user_profile_v4";
+const DEFAULT_PROFILE = {
+    name: "Player 1",
+    avatar: "🧑‍🎤",
+    level: 1,
+    xp: 45,
+    coins: 200,
+    matchesPlayed: 0,
+    wins: 0,
+    losses: 0,
+    lastDailyClaimTimestamp: 0
+};
+let selectedAvatarTemp = "🧑‍🎤";
+
+function openLudoLobby() {
+    window.location.href = 'ludo_lobby.html';
+}
+function openCarromGame() {
+    window.location.href = 'carrom/index.html';
+}
+function openSnakeLadder() {
+    alert("🐍 3D Snake & Ladder is coming soon! Stay tuned.");
+}
+
+function getProfile() {
+    try {
+        let saved = localStorage.getItem(PROFILE_KEY);
+        if (!saved) {
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(DEFAULT_PROFILE));
+            return { ...DEFAULT_PROFILE };
+        }
+        return { ...DEFAULT_PROFILE, ...JSON.parse(saved) };
+    } catch (e) {
+        return { ...DEFAULT_PROFILE };
+    }
+}
+
+function loadProfile() {
+    const data = getProfile();
+    document.getElementById('ui-name').innerText = data.name;
+    document.getElementById('ui-avatar').innerText = data.avatar;
+    document.getElementById('ui-lvl').innerText = "Lv." + data.level;
+    document.getElementById('ui-coins').innerText = Number(data.coins || 0).toLocaleString();
+    document.getElementById('ui-xp').style.width = (data.xp || 45) + "%";
+    selectedAvatarTemp = data.avatar;
+
+    const pEl = document.getElementById('ui-matches-played');
+    const wEl = document.getElementById('ui-matches-wins');
+    const lEl = document.getElementById('ui-matches-losses');
+    if (pEl) pEl.innerText = Number(data.matchesPlayed || 0);
+    if (wEl) wEl.innerText = Number(data.wins || 0);
+    if (lEl) lEl.innerText = Number(data.losses || 0);
+}
+
+const CLAIM_INTERVAL_MS = 24 * 60 * 60 * 1000;
+function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    return `${hrs}:${mins}:${secs}`;
+}
+
+function updateDailyRewardUI() {
+    const data = getProfile();
+    const lastClaim = Number(data.lastDailyClaimTimestamp || 0);
+    const remaining = CLAIM_INTERVAL_MS - (Date.now() - lastClaim);
+    const btn = document.getElementById('daily-status-btn');
+    const label = document.getElementById('daily-status-label');
+    const pill = document.getElementById('daily-timer-pill');
+    if (!lastClaim || remaining <= 0) {
+        btn.classList.remove('locked');
+        label.innerText = "🎁 Daily Reward Ready!";
+        pill.innerText = "CLAIM +50";
+    } else {
+        btn.classList.add('locked');
+        label.innerText = "⏳ Next Daily Reward In";
+        pill.innerText = formatCountdown(remaining);
+    }
+}
+
+function openDailyRewardIfReady() {
+    const data = getProfile();
+    const lastClaim = Number(data.lastDailyClaimTimestamp || 0);
+    if (!lastClaim || (Date.now() - lastClaim) >= CLAIM_INTERVAL_MS) {
+        document.getElementById('daily-modal').style.display = 'flex';
+    }
+}
+
+function claimDailyReward() {
+    const data = getProfile();
+    data.coins = Number(data.coins || 0) + 50;
+    data.lastDailyClaimTimestamp = Date.now();
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); } catch (e) {}
+    loadProfile();
+    updateDailyRewardUI();
+    document.getElementById('daily-modal').style.display = 'none';
+    alert("🎉 Daily Reward Claimed! +50 Coins added.");
+}
+
+function startWatchingAd() {
+    const grantCoins = () => {
+        const data = getProfile();
+        data.coins = Number(data.coins || 0) + 100;
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); } catch (e) {}
+        loadProfile();
+        alert("🎉 Rewarded Ad Complete! +100 Free Coins added to your wallet!");
+    };
+    if (typeof window.showAdMobRewarded === 'function') {
+        window.showAdMobRewarded(grantCoins);
+    } else {
+        grantCoins();
+    }
+}
+
+function openProfileModal() {
+    const saved = getProfile();
+    document.getElementById('edit-player-name').value = saved.name;
+    selectAvatar(saved.avatar);
+    loadProfile();
+    document.getElementById('profile-modal').style.display = 'flex';
+}
+function closeProfileModal() {
+    document.getElementById('profile-modal').style.display = 'none';
+}
+function selectAvatar(emoji) {
+    selectedAvatarTemp = emoji;
+    document.querySelectorAll('.avatar-choice').forEach(c => c.classList.toggle('active', c.innerText === emoji));
+}
+function saveProfileData() {
+    const nameInput = document.getElementById('edit-player-name').value.trim();
+    if (!nameInput) { alert("Please enter a valid name!"); return; }
+    let saved = getProfile();
+    saved.name = nameInput;
+    saved.avatar = selectedAvatarTemp;
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(saved)); } catch (e) {}
+    loadProfile();
+    closeProfileModal();
+}
+
+loadProfile();
+updateDailyRewardUI();
+setInterval(updateDailyRewardUI, 1000);
+</script>
 </body>
 </html>
