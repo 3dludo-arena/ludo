@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Shadiva Arena - Games Hub</title>
     <script src="capacitor.js"></script>
-    <script src="profile_setup.js?v=4"></script>
-    <script src="ads.js?v=4"></script>
+    <script src="profile_setup.js?v=6"></script>
+    <script src="ads.js?v=6"></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -154,16 +154,16 @@
             background: linear-gradient(90deg, transparent, rgba(250,204,21,0.5), transparent);
         }
 
-        /* === GAME CARDS GRID === */
+        /* === GAME CARDS WITH PNG ARTWORK === */
         .games-grid-top {
             display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
         }
         .game-card {
-            position: relative; border-radius: 20px; padding: 14px 10px 12px;
+            position: relative; border-radius: 20px; padding: 12px 10px 10px;
             display: flex; flex-direction: column; align-items: center; justify-content: space-between;
             text-align: center; cursor: pointer; overflow: hidden;
             transition: transform 0.14s ease, box-shadow 0.14s ease;
-            min-height: 185px;
+            min-height: 205px;
         }
         .game-card:active { transform: scale(0.97); }
 
@@ -181,15 +181,16 @@
             background: linear-gradient(180deg, #0f766e 0%, #042f2e 100%);
             border: 2px solid #2dd4bf;
             box-shadow: 0 10px 25px rgba(45, 212, 191, 0.22);
-            min-height: 148px;
+            min-height: 175px;
         }
 
         .card-badge {
-            position: absolute; top: 10px; right: -4px;
+            position: absolute; top: 10px; right: 0;
             font-size: 8.5px; font-weight: 900;
             padding: 3px 9px; border-radius: 8px 0 0 8px;
             letter-spacing: 0.4px; text-transform: uppercase;
             box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            z-index: 5;
         }
         .badge-popular { background: #ef4444; color: #fff; }
         .badge-online { background: #0284c7; color: #fff; }
@@ -197,12 +198,21 @@
 
         .card-title {
             font-size: 15px; font-weight: 900; color: #fef08a;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
             line-height: 1.15; z-index: 2;
         }
-        .card-icon-stage {
-            font-size: 54px; margin: 8px 0;
-            filter: drop-shadow(0 8px 14px rgba(0,0,0,0.65));
+        .card-artwork-img {
+            width: 100%;
+            height: 118px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 6px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.55);
+        }
+        .card-snake .card-artwork-img {
+            height: 110px;
+            max-width: 240px;
         }
         .play-pill-btn {
             width: 100%; padding: 9px 10px; border: none; border-radius: 12px;
@@ -317,28 +327,28 @@
 
         <div class="section-divider">🔥 Select Game To Play 🔥</div>
 
-        <!-- 2 BIG CARDS: LUDO & CARROM -->
+        <!-- 2 BIG CARDS: LUDO (l1.png) & CARROM (ca1.png) -->
         <div class="games-grid-top">
             <div class="game-card card-ludo" onclick="openLudoLobby()">
                 <div class="card-badge badge-popular">Popular</div>
                 <div class="card-title">3D LUDO<br>ARENA</div>
-                <div class="card-icon-stage">🎲</div>
+                <img src="l1.png" alt="3D Ludo Arena" class="card-artwork-img">
                 <button type="button" class="play-pill-btn btn-gold">PLAY 🎲</button>
             </div>
 
             <div class="game-card card-carrom" onclick="openCarromGame()">
                 <div class="card-badge badge-online">Live</div>
                 <div class="card-title">ROYAL<br>CARROM 3D</div>
-                <div class="card-icon-stage">🎯</div>
+                <img src="ca1.png" alt="Royal Carrom 3D" class="card-artwork-img">
                 <button type="button" class="play-pill-btn btn-blue">PLAY 🎯</button>
             </div>
         </div>
 
-        <!-- FULL-WIDTH CARD: SNAKE & LADDER -->
+        <!-- FULL-WIDTH CARD: SNAKE & LADDER (s1.png) -->
         <div class="game-card card-snake" onclick="openSnakeLadder()">
             <div class="card-badge badge-soon">Coming Soon</div>
             <div class="card-title" style="font-size:17px;">✨ 3D SNAKE &amp; LADDER ✨</div>
-            <div class="card-icon-stage" style="font-size:46px; margin:4px 0;">🐍🪜</div>
+            <img src="s1.png" alt="3D Snake and Ladder" class="card-artwork-img">
             <button type="button" class="play-pill-btn btn-gold" style="max-width:190px;">COMING SOON 🎲</button>
         </div>
     </div>
@@ -434,7 +444,6 @@ function openLudoLobby() {
     window.location.href = 'ludo_lobby.html';
 }
 function openCarromGame() {
-    // Update filename if your Carrom page has a different name
     window.location.href = 'carrom.html';
 }
 function openSnakeLadder() {
