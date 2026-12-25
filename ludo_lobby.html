@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>3D Ludo Arena - Select Mode</title>
+    <script src="capacitor.js"></script>
+    <script src="ads.js?v=4"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh; width: 100vw;
+            display: flex; flex-direction: column; align-items: center;
+            background: radial-gradient(circle at top, #1e3a8a 0%, #09132e 60%, #030712 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none; overflow-x: hidden;
+            padding: 12px 12px 76px 12px; color: #fff;
+        }
+
+        .top-bar {
+            width: 100%; max-width: 440px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .back-btn {
+            background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(255,255,255,0.2);
+            color: #fff; padding: 8px 14px; border-radius: 14px;
+            font-size: 13px; font-weight: 800; cursor: pointer;
+        }
+        .currency-capsule {
+            background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(250, 204, 21, 0.4);
+            padding: 6px 12px; border-radius: 14px;
+            display: flex; align-items: center; gap: 6px;
+            font-size: 13px; font-weight: 900; color: #fef08a;
+        }
+        .coin-icon {
+            width: 16px; height: 16px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef08a 0%, #eab308 60%, #a16207 100%);
+            border: 1px solid #fff; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 9px; color: #713f12; font-weight: 900;
+        }
+
+        /* === TOP LUDO HERO BOX === */
+        .ludo-hero-box {
+            width: 100%; max-width: 440px;
+            background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+            border: 2px solid #38bdf8;
+            border-radius: 22px;
+            padding: 16px 18px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
+            margin-bottom: 14px;
+        }
+        .hero-left { display: flex; flex-direction: column; gap: 4px; }
+        .hero-tag {
+            background: #ef4444; color: #fff; font-size: 9px; font-weight: 900;
+            padding: 3px 8px; border-radius: 8px; width: fit-content; letter-spacing: 0.5px;
+        }
+        .hero-title {
+            font-size: 22px; font-weight: 900; color: #fef08a;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+        }
+        .hero-sub { font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
+        .hero-dice { font-size: 52px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65)); }
+
+        /* === MODES === */
+        .boxes-container {
+            width: 100%; max-width: 440px;
+            display: flex; flex-direction: column; gap: 11px;
+        }
+        .mode-card {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            padding: 13px 15px; border-radius: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            display: flex; flex-direction: column; gap: 9px;
+        }
+        .card-header-label {
+            font-size: 11px; font-weight: 800; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: 1.4px; text-align: center;
+        }
+        .live-online-badge {
+            background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981;
+            color: #34d399; font-size: 11px; font-weight: 800;
+            padding: 3px 10px; border-radius: 12px; text-align: center;
+        }
+        .main-btn {
+            padding: 12px 16px; font-size: 15px; font-weight: 800;
+            border: none; border-radius: 14px; cursor: pointer; color: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
+        .main-btn:active { transform: scale(0.98); }
+        .btn-friends { background: linear-gradient(135deg, #f59e0b, #ea580c); border: 1.5px solid rgba(255,255,255,0.2); }
+        .btn-vs-bot { background: linear-gradient(135deg, #6366f1, #a855f7); border: 1.5px solid rgba(255,255,255,0.2); }
+        .btn-random-online { background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid rgba(255,255,255,0.25); }
+        .btn-create-online { background: linear-gradient(135deg, #ef4444, #dc2626); border: 1.5px solid rgba(255,255,255,0.22); }
+        .btn-join-online { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: 1.5px solid rgba(255,255,255,0.22); }
+        .tag {
+            font-size: 11px; background: rgba(0, 0, 0, 0.35);
+            padding: 4px 8px; border-radius: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        /* === MODALS === */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(10px); display: none;
+            align-items: center; justify-content: center; z-index: 2147483000;
+        }
+        .modal-card {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            padding: 20px; border-radius: 22px; border: 2px solid #facc15;
+            width: 88%; max-width: 320px;
+            display: flex; flex-direction: column; gap: 12px; text-align: center;
+            position: relative;
+        }
+        .bot-close-x {
+            position: absolute; top: 8px; right: 8px;
+            width: 26px; height: 26px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.25); background: rgba(15,23,42,0.9);
+            color: #f87171; font-size: 13px; font-weight: 900; cursor: pointer;
+        }
+        .bot-box-sec {
+            background: rgba(6, 18, 40, 0.85); border: 1.5px solid #eab308;
+            border-radius: 14px; padding: 10px 8px;
+        }
+        .bot-sec-label { font-size: 11px; font-weight: 900; color: #facc15; margin-bottom: 8px; }
+        .compact-color-row { display: flex; justify-content: center; gap: 12px; }
+        .compact-color-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 2.5px solid rgba(255,255,255,0.45); cursor: pointer;
+        }
+        .compact-color-btn.selected {
+            transform: scale(1.15); border: 3px solid #fff;
+            box-shadow: 0 0 14px rgba(250,204,21,0.95);
+        }
+        .compact-players-row { display: flex; gap: 8px; }
+        .compact-player-btn {
+            flex: 1; padding: 8px 6px; border-radius: 10px;
+            background: rgba(15,35,70,0.9); border: 1.5px solid rgba(255,255,255,0.2);
+            color: #cbd5e1; font-size: 11.5px; font-weight: 900; cursor: pointer;
+        }
+        .compact-player-btn.selected {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-color: #facc15; color: #fff;
+        }
+        .compact-play-btn {
+            width: 100%; padding: 11px; border: 2px solid #fef08a; border-radius: 12px;
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+        }
+        .code-input {
+            padding: 12px; background: #020617; border: 2px solid #38bdf8;
+            border-radius: 14px; color: #facc15; font-size: 24px; font-weight: 900;
+            letter-spacing: 8px; text-align: center; outline: none; width: 100%;
+        }
+        .modal-btns { display: flex; gap: 10px; }
+        .btn-modal-save { flex: 1; padding: 11px; background: #10b981; color: #fff; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+        .btn-modal-close { flex: 1; padding: 11px; background: #475569; color: #fff; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <button type="button" class="back-btn" onclick="window.location.href='index.html'">← Hub</button>
+        <div class="currency-capsule">
+            <span class="coin-icon">C</span>
+            <span id="ui-coins">200</span>
+        </div>
+    </div>
+
+    <!-- TOP LUDO BOX -->
+    <div class="ludo-hero-box">
+        <div class="hero-left">
+            <span class="hero-tag">POPULAR</span>
+            <div class="hero-title">3D LUDO ARENA</div>
+            <div class="hero-sub">Select a mode &amp; start playing</div>
+        </div>
+        <div class="hero-dice">🎲</div>
+    </div>
+
+    <!-- SAME MODES -->
+    <div class="boxes-container">
+        <div class="mode-card">
+            <div class="card-header-label">🎮 Offline Modes</div>
+            <button type="button" class="main-btn btn-friends" onclick="startPaidGame('home.html')">
+                <span>👥 Play With Friends</span>
+                <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
+            </button>
+            <button type="button" class="main-btn btn-vs-bot" onclick="openBotColorPicker()">
+                <span>🤖 VS Computer</span>
+                <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
+            </button>
+        </div>
+
+        <div class="mode-card" style="border-color: rgba(16, 185, 129, 0.55);">
+            <div class="card-header-label">⚡ Quick Online Match</div>
+            <div class="live-online-badge">🟢 LIVE • 1v1 Random Players + Voice Chat 🎙️</div>
+            <button type="button" class="main-btn btn-random-online" onclick="startPaidGame('random_match.html')">
+                <span>🌍 Random Online</span>
+                <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
+            </button>
+        </div>
+
+        <div class="mode-card" style="border-color: rgba(56, 189, 248, 0.45);">
+            <div class="card-header-label">🌐 Play Online With Friends</div>
+            <div class="live-online-badge" style="background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #7dd3fc;">👥 Up to 4 Players • Entry: 50 Coins</div>
+            <button type="button" class="main-btn btn-create-online" onclick="startPaidGame('waiting.html?mode=create')">
+                <span>➕ Create Room</span>
+                <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
+            </button>
+            <button type="button" class="main-btn btn-join-online" onclick="openJoinCodeModal()">
+                <span>🔗 Join Room</span>
+                <span class="tag"><span class="coin-icon">C</span> -50 Coins</span>
+            </button>
+        </div>
+
+        <div class="mode-card" style="border-color: rgba(250, 204, 21, 0.55);">
+            <div class="card-header-label">⚔️ Friends vs Computer Arena</div>
+            <div class="live-online-badge" style="background: rgba(250, 204, 21, 0.14); border-color: #facc15; color: #fef08a;">🛡️ 2v2 Team • 1v1vBot • 3 Friends vs Bot</div>
+            <button type="button" class="main-btn" style="background: linear-gradient(135deg, #f59e0b, #b45309); border: 1.5px solid rgba(255,255,255,0.28);" onclick="window.location.href='hybrid_lobby.html'">
+                <span>🤖 Friends + Bots Mode</span>
+                <span class="tag"><span class="coin-icon">C</span> 50 Coins</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- VS COMPUTER MODAL -->
+    <div id="bot-color-modal" class="modal-overlay" onclick="if(event.target===this) closeBotColorPicker()">
+        <div class="modal-card">
+            <button type="button" class="bot-close-x" onclick="closeBotColorPicker()">✕</button>
+            <div class="bot-box-sec">
+                <div class="bot-sec-label">SELECT TOKEN / COLOR</div>
+                <div class="compact-color-row">
+                    <button type="button" class="compact-color-btn selected" style="background:#3b82f6;" onclick="selectBotTokenColor(this, 'BLUE')"></button>
+                    <button type="button" class="compact-color-btn" style="background:#ef4444;" onclick="selectBotTokenColor(this, 'RED')"></button>
+                    <button type="button" class="compact-color-btn" style="background:#22c55e;" onclick="selectBotTokenColor(this, 'GREEN')"></button>
+                    <button type="button" class="compact-color-btn" style="background:#eab308;" onclick="selectBotTokenColor(this, 'YELLOW')"></button>
+                </div>
+            </div>
+            <div class="bot-box-sec">
+                <div class="bot-sec-label">SELECT PLAYERS</div>
+                <div class="compact-players-row">
+                    <button type="button" class="compact-player-btn selected" onclick="selectBotPlayersCount(this, '2')">🟡 2 PLAYERS</button>
+                    <button type="button" class="compact-player-btn" onclick="selectBotPlayersCount(this, '4')">⚪ 4 PLAYERS</button>
+                </div>
+            </div>
+            <button type="button" class="compact-play-btn" onclick="confirmBotMatchPlay()">Play ▶</button>
+        </div>
+    </div>
+
+    <!-- JOIN ROOM MODAL -->
+    <div id="join-code-modal" class="modal-overlay">
+        <div class="modal-card" style="border-color: #38bdf8;">
+            <div style="font-size:32px;">🔗</div>
+            <h3 style="color:#f8fafc;">Join Online Room</h3>
+            <p style="font-size:12px; color:#94a3b8;">Enter your friend's 4-digit Room Code (Entry: 50 Coins):</p>
+            <input type="tel" id="join-room-input" class="code-input" maxlength="4" placeholder="1234" inputmode="numeric">
+            <div class="modal-btns">
+                <button type="button" class="btn-modal-save" onclick="submitJoinRoomCode()">JOIN 🚀</button>
+                <button type="button" class="btn-modal-close" onclick="closeJoinCodeModal()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+const PROFILE_KEY = "ludo_user_profile_v4";
+let chosenBotTeam = 'BLUE';
+let chosenBotPlayers = '2';
+
+function getProfile() {
+    try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"coins":200}');
+    } catch (e) {
+        return { coins: 200 };
+    }
+}
+function loadCoins() {
+    document.getElementById('ui-coins').innerText = Number(getProfile().coins || 0).toLocaleString();
+}
+function startPaidGame(redirectUrl) {
+    const data = getProfile();
+    if (Number(data.coins || 0) < 50) {
+        alert("⚠️ You need at least 50 coins to play! Go back to Hub and tap '+ Free' to get coins.");
+        return;
+    }
+    data.coins = Number(data.coins) - 50;
+    try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
+        localStorage.setItem("ludo_entry_paid_50_v1", "50");
+    } catch (e) {}
+    window.location.href = redirectUrl;
+}
+
+function openBotColorPicker() {
+    if (Number(getProfile().coins || 0) < 50) {
+        alert("⚠️ You need at least 50 coins to play!");
+        return;
+    }
+    document.getElementById('bot-color-modal').style.display = 'flex';
+}
+function closeBotColorPicker() {
+    document.getElementById('bot-color-modal').style.display = 'none';
+}
+function selectBotTokenColor(el, team) {
+    chosenBotTeam = team;
+    document.querySelectorAll('.compact-color-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+}
+function selectBotPlayersCount(el, count) {
+    chosenBotPlayers = count;
+    document.querySelectorAll('.compact-player-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.innerHTML = b.innerHTML.replace('🟡', '⚪');
+    });
+    el.classList.add('selected');
+    el.innerHTML = el.innerHTML.replace('⚪', '🟡');
+}
+function confirmBotMatchPlay() {
+    closeBotColorPicker();
+    startPaidGame(`game.html?mode=ai&players=${chosenBotPlayers}&team=${chosenBotTeam}`);
+}
+
+function openJoinCodeModal() {
+    if (Number(getProfile().coins || 0) < 50) {
+        alert("⚠️ You need at least 50 coins to join a room!");
+        return;
+    }
+    document.getElementById('join-room-input').value = '';
+    document.getElementById('join-code-modal').style.display = 'flex';
+}
+function closeJoinCodeModal() {
+    document.getElementById('join-code-modal').style.display = 'none';
+}
+function submitJoinRoomCode() {
+    const code = document.getElementById('join-room-input').value.trim();
+    if (!/^\d{4}$/.test(code)) {
+        alert("Please enter a valid 4-digit Room Code!");
+        return;
+    }
+    closeJoinCodeModal();
+    startPaidGame(`waiting.html?mode=join&room=${code}`);
+}
+
+loadCoins();
+</script>
+</body>
+</html>
