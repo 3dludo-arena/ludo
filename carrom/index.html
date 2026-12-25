@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Royal Carrom 3D</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="../capacitor.js"></script>
+    <script src="../ads.js?v=8"></script>
+</head>
+<body oncontextmenu="return false;">
+    <div id="app">
+        <!-- Top Header -->
+        <header id="top-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" onclick="window.location.href='../index.html'" class="icon-btn" style="padding:6px 12px;font-weight:800;border-radius:10px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.25);color:#fff;cursor:pointer;">← Back</button>
+                <div class="brand">👑 ROYAL CARROM 3D</div>
+            </div>
+            <div class="top-right">
+                <button id="name-btn" class="icon-btn name-pill" title="Edit Player Name">👤 <span id="player-name-display">Sahil</span></button>
+                <div class="coin-pill">🪙 <span id="coin-count">300</span></div>
+                <button id="mic-btn" class="icon-btn mic-off hidden" title="Live Voice Mic">
+                    <span id="mic-label">🎙️ Mic</span>
+                    <span id="mic-bars" class="mic-bars"><i></i><i></i><i></i></span>
+                </button>
+                <button id="home-btn" class="icon-btn hidden" title="Home">🏠</button>
+                <button id="mute-btn" class="icon-btn" title="Sound">🔊</button>
+            </div>
+        </header>
+
+        <!-- Home Screen -->
+        <section id="home-screen" class="screen">
+            <div class="hero-card">
+                <div class="crown-badge">👑</div>
+                <h1>ROYAL CARROM 3D</h1>
+                <p>2.5D Tournament Physics • 20 Pts Disc • 50 Pts Queen</p>
+            </div>
+
+            <div class="menu-stack">
+                <button id="btn-online" class="action-card green-card">
+                    <span class="card-title">🌐 ONLINE 1v1 ARENA (🪙 50 Entry)</span>
+                    <span class="card-sub">Live Mic + Win 100 Coins • Quit Fine: 50 Coins</span>
+                </button>
+
+                <div class="split-row">
+                    <button id="btn-create-room" class="action-card red-card">
+                        <span class="card-title">➕ CREATE ROOM</span>
+                        <span class="card-sub">Code + Invite Link + Mic</span>
+                    </button>
+                    <button id="btn-join-room" class="action-card blue-card">
+                        <span class="card-title">🔗 JOIN ROOM</span>
+                        <span class="card-sub">Enter 4-Digit Code</span>
+                    </button>
+                </div>
+
+                <button id="btn-offline" class="action-card amber-card">
+                    <span class="card-title">🎮 OFFLINE MODE (FREE)</span>
+                    <span class="card-sub">vs Computer (AI) or Pass &amp; Play (180° Rotate)</span>
+                </button>
+
+                <div class="split-row">
+                    <button id="btn-shop" class="action-card purple-card">
+                        <span class="card-title">🎯 STRIKER SHOP</span>
+                        <span class="card-sub">Unlock Royal Skins</span>
+                    </button>
+                    <button id="btn-free-coins" class="action-card gold-card">
+                        <span class="card-title">📺 +150 COINS</span>
+                        <span class="card-sub">Watch Quick Ad</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Player Name Modal -->
+        <section id="name-screen" class="screen hidden">
+            <div class="modal-box">
+                <h2>👤 Set Your Player Name</h2>
+                <p class="muted">Displayed on scoreboard in Online &amp; Offline matches:</p>
+                <input type="text" id="player-name-input" maxlength="14" placeholder="Enter your name">
+                <div class="modal-btns">
+                    <button id="save-name-btn" class="primary-btn">SAVE NAME ✓</button>
+                    <button class="back-btn" data-to="home">CANCEL</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quit / Skip Penalty Modal -->
+        <section id="quit-screen" class="screen hidden">
+            <div class="modal-box">
+                <h2>⚠️ Leave Match?</h2>
+                <p class="muted">Leaving an Online / Room match midway applies a <strong>50 Coins</strong> skip penalty!</p>
+                <div class="modal-btns">
+                    <button id="confirm-quit-btn" class="danger-btn">QUIT &amp; PAY 50 COINS FINE</button>
+                    <button id="cancel-quit-btn" class="primary-btn">RESUME MATCH ▶</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Offline Setup Modal -->
+        <section id="offline-screen" class="screen hidden">
+            <div class="modal-box">
+                <h2>Offline Match Setup</h2>
+                <div class="toggle-row">
+                    <button class="opt-btn active" data-mode="ai">🤖 vs Computer</button>
+                    <button class="opt-btn" data-mode="local">👥 Pass &amp; Play</button>
+                </div>
+
+                <div id="ai-diff-box" class="diff-section">
+                    <label>AI Difficulty</label>
+                    <div class="toggle-row">
+                        <button class="diff-btn" data-diff="easy">Easy</button>
+                        <button class="diff-btn active" data-diff="medium">Medium</button>
+                        <button class="diff-btn" data-diff="hard">Pro</button>
+                    </div>
+                </div>
+
+                <div class="modal-btns">
+                    <button id="start-offline-btn" class="primary-btn">PLAY MATCH ▶</button>
+                    <button class="back-btn" data-to="home">BACK</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Private Room Modal -->
+        <section id="room-screen" class="screen hidden">
+            <div class="modal-box">
+                <h2 id="room-modal-title">Private Room</h2>
+                <div id="create-room-view">
+                    <p class="muted">Share Code or Invite Link (Entry: 🪙 50 Coins):</p>
+                    <div id="room-code-display" class="code-box">4829</div>
+                    <button id="copy-link-btn" class="link-btn">📋 COPY INVITE LINK</button>
+                    <button id="start-room-btn" class="primary-btn">START ROOM MATCH ▶</button>
+                </div>
+                <div id="join-room-view" class="hidden">
+                    <p class="muted">Enter 4-digit room code (Entry: 🪙 50 Coins):</p>
+                    <input type="text" id="room-code-input" maxlength="4" placeholder="e.g. 4829">
+                    <button id="confirm-join-btn" class="primary-btn">JOIN &amp; PLAY ▶</button>
+                </div>
+                <div class="modal-btns">
+                    <button class="back-btn" data-to="home">CANCEL</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Striker Shop Modal -->
+        <section id="shop-screen" class="screen hidden">
+            <div class="modal-box wide-modal">
+                <h2>🎯 Striker Armory</h2>
+                <div id="striker-list" class="shop-grid"></div>
+                <div class="modal-btns">
+                    <button class="back-btn" data-to="home">DONE</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matchmaking Screen -->
+        <section id="matchmaking-screen" class="screen hidden">
+            <div class="modal-box">
+                <div class="loader-ring"></div>
+                <h2>Finding Rival...</h2>
+                <p id="match-msg" class="muted">Entry: 50 Coins • Connecting Live Mic</p>
+            </div>
+        </section>
+
+        <!-- Active 2.5D Game Screen -->
+        <section id="game-screen" class="screen hidden">
+            <div class="hud-bar">
+                <div id="p1-pill" class="player-tag active">
+                    <span class="dot white"></span>
+                    <div>
+                        <div id="p1-label" class="p-title">Sahil (White)</div>
+                        <div id="p1-score" class="p-pts">0 Pts (0/9)</div>
+                    </div>
+                </div>
+
+                <div id="status-badge" class="status-chip">YOUR TURN</div>
+
+                <div id="p2-pill" class="player-tag">
+                    <div class="align-right">
+                        <div id="p2-label" class="p-title">Bot (Black)</div>
+                        <div id="p2-score" class="p-pts">0 Pts (0/9)</div>
+                    </div>
+                    <span class="dot black"></span>
+                </div>
+            </div>
+
+            <!-- Three.js 2.5D Viewport + Center Toast Overlay -->
+            <div id="three-stage">
+                <div id="center-toast" class="center-toast hidden">⚠️ FOUL! -20 Pts • 1 Disc Returned</div>
+            </div>
+
+            <!-- Bottom Striker Slider & Pro Aim Boost -->
+            <div class="bottom-deck">
+                <div class="slider-wrap">
+                    <span>◀</span>
+                    <input type="range" id="striker-slider" min="-146" max="146" value="0">
+                    <span>▶</span>
+                </div>
+                <button id="pro-aim-btn" class="boost-btn">📺 Pro Aim</button>
+            </div>
+        </section>
+
+        <!-- Victory Modal -->
+        <section id="win-screen" class="screen hidden">
+            <div class="modal-box">
+                <div class="trophy-icon">🏆</div>
+                <h1 id="win-title">YOU WIN!</h1>
+                <p id="win-sub" class="muted">+100 Coins Earned</p>
+                <div class="modal-btns">
+                    <button id="rematch-btn" class="primary-btn">PLAY AGAIN</button>
+                    <button class="back-btn" data-to="home">MAIN MENU</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
