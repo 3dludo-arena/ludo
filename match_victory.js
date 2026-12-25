@@ -1,5 +1,5 @@
 // ========================================================
-// MATCH VICTORY, PLAYER NAMES, 50-COIN ENTRY & RANK REWARDS
+// MATCH VICTORY, PLAYER NAMES, STATS, 50-COIN ENTRY & RANK REWARDS
 // ========================================================
 
 (function initMatchVictorySystem() {
@@ -25,10 +25,26 @@
     }
 
     function getMyProfile() {
+        const defaults = {
+            name: "Player 1",
+            avatar: "🧑‍🎤",
+            coins: 200,
+            matchesPlayed: 0,
+            wins: 0,
+            losses: 0
+        };
         try {
-            return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || { name: "Player 1", avatar: "🧑‍🎤", coins: 200 };
+            const parsed = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+            if (!parsed) return defaults;
+            return {
+                ...defaults,
+                ...parsed,
+                matchesPlayed: Number(parsed.matchesPlayed || 0),
+                wins: Number(parsed.wins || 0),
+                losses: Number(parsed.losses || 0)
+            };
         } catch (e) {
-            return { name: "Player 1", avatar: "🧑‍🎤", coins: 200 };
+            return defaults;
         }
     }
 
@@ -71,6 +87,11 @@
         } catch (e) {}
     }
 
+    function isColorWord(str) {
+        const s = String(str || '').trim().toUpperCase();
+        return s === 'BLUE' || s === 'GREEN' || s === 'YELLOW' || s === 'RED';
+    }
+
     function getPlayerRoster(myTeam, activePlayers) {
         const me = getMyProfile();
         const params = new URLSearchParams(window.location.search);
@@ -83,16 +104,19 @@
 
         const roster = {};
         activePlayers.forEach((team, idx) => {
-            if (liveMap[team] && liveMap[team].name) {
-                roster[team] = { name: liveMap[team].name, avatar: liveMap[team].avatar || "🥷" };
-            } else if (storedRoster[team] && storedRoster[team].name) {
-                roster[team] = { name: storedRoster[team].name, avatar: storedRoster[team].avatar || "🥷" };
+            const liveEntry = liveMap[team];
+            const storedEntry = storedRoster[team];
+
+            if (liveEntry && liveEntry.name && !isColorWord(liveEntry.name)) {
+                roster[team] = { name: liveEntry.name.trim(), avatar: liveEntry.avatar || "🥷" };
+            } else if (storedEntry && storedEntry.name && !isColorWord(storedEntry.name)) {
+                roster[team] = { name: storedEntry.name.trim(), avatar: storedEntry.avatar || "🥷" };
             } else if (mode === 'ai' || team === botParam) {
                 roster[team] = (team === myTeam)
                     ? { name: me.name || "Player 1", avatar: me.avatar || "🧑‍🎤" }
                     : { name: "Computer", avatar: "🤖" };
             } else if (mode === '2' || mode === '3' || mode === '4') {
-                roster[team] = idx === 0
+                roster[team] = (team === myTeam || idx === 0)
                     ? { name: me.name || "Player 1", avatar: me.avatar || "🧑‍🎤" }
                     : { name: `Player ${idx + 1}`, avatar: "🥷" };
             } else if (team === myTeam) {
@@ -235,10 +259,16 @@
             matchSettled = true;
             try {
                 const p = getMyProfile();
+                p.matchesPlayed = Number(p.matchesPlayed || 0) + 1;
+
                 if (myPrize > 0) {
+                    p.wins = Number(p.wins || 0) + 1;
                     p.coins = Number(p.coins || 0) + myPrize;
-                    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+                } else {
+                    p.losses = Number(p.losses || 0) + 1;
                 }
+
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
                 localStorage.removeItem(ENTRY_PAID_KEY);
             } catch (e) {}
         }

@@ -1,5 +1,5 @@
 // ==========================================
-// FIRST-TIME USER PROFILE & ONBOARDING POPUP
+// FIRST-TIME USER PROFILE, ONBOARDING & STATS
 // ==========================================
 
 (function initProfileSetup() {
@@ -7,6 +7,34 @@
     const ONBOARDING_KEY = "ludo_onboarding_completed_v1";
 
     let tempAvatar = "🧑‍🎤";
+
+    function getSavedProfile() {
+        const defaults = {
+            name: "Player 1",
+            avatar: "🧑‍🎤",
+            level: 1,
+            xp: 45,
+            gems: 150,
+            coins: 200,
+            matchesPlayed: 0,
+            wins: 0,
+            losses: 0,
+            lastDailyClaimTimestamp: 0
+        };
+        try {
+            const parsed = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+            if (!parsed) return defaults;
+            return {
+                ...defaults,
+                ...parsed,
+                matchesPlayed: Number(parsed.matchesPlayed || 0),
+                wins: Number(parsed.wins || 0),
+                losses: Number(parsed.losses || 0)
+            };
+        } catch (e) {
+            return defaults;
+        }
+    }
 
     function isFirstTimeUser() {
         try {
@@ -18,6 +46,76 @@
             }
         } catch (e) {}
         return true;
+    }
+
+    function renderProfileStats() {
+        const p = getSavedProfile();
+        const playedEl = document.getElementById('ui-matches-played');
+        const winsEl = document.getElementById('ui-matches-wins');
+        const lossesEl = document.getElementById('ui-matches-losses');
+
+        if (playedEl) playedEl.innerText = p.matchesPlayed;
+        if (winsEl) winsEl.innerText = p.wins;
+        if (lossesEl) lossesEl.innerText = p.losses;
+    }
+
+    function injectProfileStatsUI() {
+        if (document.getElementById('profile-stats-bar')) {
+            renderProfileStats();
+            return;
+        }
+
+        // प्रोफ़ाइल बॉक्स ढूँढें (ui-name या ui-avatar के पेरेंट से)
+        const uiName = document.getElementById('ui-name');
+        const uiAvatar = document.getElementById('ui-avatar');
+        const anchor = uiName || uiAvatar;
+        if (!anchor) return;
+
+        // थोड़ा ऊपर जाकर कार्ड/बॉक्स वाला कंटेनर पकड़ें
+        let targetBox = anchor.parentElement;
+        if (targetBox && targetBox.parentElement && targetBox.offsetHeight < 70) {
+            targetBox = targetBox.parentElement;
+        }
+
+        const statsBar = document.createElement('div');
+        statsBar.id = 'profile-stats-bar';
+        statsBar.style.cssText = `
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 12px;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+            width: 100%;
+        `;
+
+        statsBar.innerHTML = `
+            <div style="flex: 1;">
+                <div id="ui-matches-played" style="font-size: 15px; font-weight: 900; color: #f8fafc; line-height: 1.1;">0</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Played</div>
+            </div>
+            <div style="width: 1px; height: 22px; background: rgba(255,255,255,0.14);"></div>
+            <div style="flex: 1;">
+                <div id="ui-matches-wins" style="font-size: 15px; font-weight: 900; color: #4ade80; line-height: 1.1;">0</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #86efac; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Wins</div>
+            </div>
+            <div style="width: 1px; height: 22px; background: rgba(255,255,255,0.14);"></div>
+            <div style="flex: 1;">
+                <div id="ui-matches-losses" style="font-size: 15px; font-weight: 900; color: #f87171; line-height: 1.1;">0</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #fca5a5; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Losses</div>
+            </div>
+        `;
+
+        if (targetBox) {
+            targetBox.appendChild(statsBar);
+        }
+        renderProfileStats();
     }
 
     function injectWelcomeModal() {
@@ -102,6 +200,9 @@
                 xp: 45,
                 gems: 150,
                 coins: startingCoins,
+                matchesPlayed: 0,
+                wins: 0,
+                losses: 0,
                 lastDailyClaimTimestamp: 0
             };
 
@@ -115,11 +216,16 @@
             if (uiAvatar) uiAvatar.innerText = tempAvatar;
             if (uiCoins) uiCoins.innerText = startingCoins.toLocaleString();
 
+            renderProfileStats();
             modalDiv.remove();
         });
     }
 
+    // अन्य स्क्रिप्ट से कॉल करने के लिए ग्लोबल हेल्पर
+    window.refreshLudoProfileStats = renderProfileStats;
+
     window.addEventListener('DOMContentLoaded', () => {
+        injectProfileStatsUI();
         if (isFirstTimeUser()) {
             setTimeout(injectWelcomeModal, 400);
         }
