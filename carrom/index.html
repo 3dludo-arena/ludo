@@ -8,20 +8,35 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="../capacitor.js"></script>
     <script src="../ads.js?v=8"></script>
+
+    <!-- Mobile Error Catcher (F12 Console ki jagah screen par error dikhayega) -->
+    <script>
+        window.onerror = function (msg, url, line, col) {
+            var box = document.getElementById('mobile-debug-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'mobile-debug-box';
+                box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;font-size:12px;padding:8px;font-family:monospace;word-break:break-all;max-height:40vh;overflow:auto;';
+                document.body.appendChild(box);
+            }
+            box.innerHTML += '<div><b>ERROR:</b> ' + msg + ' (line ' + line + ')</div>';
+        };
+    </script>
 </head>
 <body oncontextmenu="return false;">
     <div id="app">
         <!-- Clean Minimal Top Header -->
         <header id="top-bar">
             <div class="top-right" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <button id="name-btn" class="icon-btn name-pill" title="Edit Player Name">👤 <span id="player-name-display">Sahil</span></button>
+                <button id="name-btn" class="icon-btn name-pill" title="Edit Player Name">👤 <span id="player-name-display">Player</span></button>
                 <div class="coin-pill">🪙 <span id="coin-count">300</span></div>
                 <button id="mic-btn" class="icon-btn mic-off hidden" title="Live Voice Mic">
                     <span id="mic-label">🎙️ Mic</span>
                     <span id="mic-bars" class="mic-bars"><i></i><i></i><i></i></span>
                 </button>
-                <!-- Hidden dummy home-btn so game.js never crashes -->
+                <!-- Hidden dummy buttons so game.js never crashes if it looks for them -->
                 <button id="home-btn" class="icon-btn hidden" style="display:none !important;" title="Home">🏠</button>
+                <button id="back-btn" class="icon-btn hidden" style="display:none !important;" title="Back">←</button>
                 <button id="mute-btn" class="icon-btn" title="Sound">🔊</button>
             </div>
         </header>
@@ -171,7 +186,7 @@
                 <div id="p1-pill" class="player-tag active">
                     <span class="dot white"></span>
                     <div>
-                        <div id="p1-label" class="p-title">Sahil (White)</div>
+                        <div id="p1-label" class="p-title">Player (White)</div>
                         <div id="p1-score" class="p-pts">0 Pts (0/9)</div>
                     </div>
                 </div>
@@ -216,6 +231,25 @@
             </div>
         </section>
     </div>
+
+    <!-- Ludo ke localStorage se Player Name Auto-Load -->
+    <script>
+        (function () {
+            var savedName =
+                localStorage.getItem('playerName') ||
+                localStorage.getItem('ludo_player_name') ||
+                localStorage.getItem('userName') ||
+                localStorage.getItem('player_name') ||
+                localStorage.getItem('name') ||
+                'Player';
+            var el = document.getElementById('player-name-display');
+            if (el) el.textContent = savedName;
+            var p1 = document.getElementById('p1-label');
+            if (p1) p1.textContent = savedName + ' (White)';
+            var inp = document.getElementById('player-name-input');
+            if (inp) inp.value = savedName;
+        })();
+    </script>
 
     <script src="game.js"></script>
 </body>
