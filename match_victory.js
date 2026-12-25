@@ -284,14 +284,14 @@
                 mainHeading.innerText = `🎉 ${winnerInfo.name} WINS!`;
                 mainHeading.style.color = "#facc15";
             }
-            if (subSummary) subSummary.innerText = `Badhai ho! Aapko +${myPrize} Coins mile hain!`;
+            if (subSummary) subSummary.innerText = `Congratulations! You won +${myPrize} Coins!`;
         } else {
             if (topIcon) topIcon.innerText = "💔";
             if (mainHeading) {
                 mainHeading.innerText = `🏆 ${winnerInfo.name} WINS!`;
                 mainHeading.style.color = "#f87171";
             }
-            if (subSummary) subSummary.innerText = "Aap match haar gaye (0 Coins). Agli baar jeetna!";
+            if (subSummary) subSummary.innerText = "You lost this match (0 Coins). Better luck next time!";
         }
 
         const TEAM_COLORS = {

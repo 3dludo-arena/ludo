@@ -48,6 +48,12 @@
         return true;
     }
 
+    // Remove stats bar if it was previously placed outside on the home screen
+    function removeOutsideStatsBar() {
+        const oldBar = document.getElementById('profile-stats-bar');
+        if (oldBar) oldBar.remove();
+    }
+
     function renderProfileStats() {
         const p = getSavedProfile();
         const playedEl = document.getElementById('ui-matches-played');
@@ -59,63 +65,57 @@
         if (lossesEl) lossesEl.innerText = p.losses;
     }
 
-    function injectProfileStatsUI() {
-        if (document.getElementById('profile-stats-bar')) {
+    // Inject stats box inside the Profile Modal (not on the home screen)
+    function injectStatsInsideProfileModal(modalContainer) {
+        if (!modalContainer) return;
+
+        if (modalContainer.querySelector('#profile-modal-stats')) {
             renderProfileStats();
             return;
         }
 
-        // प्रोफ़ाइल बॉक्स ढूँढें (ui-name या ui-avatar के पेरेंट से)
-        const uiName = document.getElementById('ui-name');
-        const uiAvatar = document.getElementById('ui-avatar');
-        const anchor = uiName || uiAvatar;
-        if (!anchor) return;
-
-        // थोड़ा ऊपर जाकर कार्ड/बॉक्स वाला कंटेनर पकड़ें
-        let targetBox = anchor.parentElement;
-        if (targetBox && targetBox.parentElement && targetBox.offsetHeight < 70) {
-            targetBox = targetBox.parentElement;
-        }
-
-        const statsBar = document.createElement('div');
-        statsBar.id = 'profile-stats-bar';
-        statsBar.style.cssText = `
+        const p = getSavedProfile();
+        const statsBox = document.createElement('div');
+        statsBox.id = 'profile-modal-stats';
+        statsBox.style.cssText = `
             display: flex;
             align-items: center;
             justify-content: space-around;
             gap: 8px;
-            margin-top: 8px;
-            padding: 8px 10px;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            border-radius: 12px;
+            margin: 14px 0;
+            padding: 12px 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
             text-align: center;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             box-sizing: border-box;
             width: 100%;
         `;
 
-        statsBar.innerHTML = `
+        statsBox.innerHTML = `
             <div style="flex: 1;">
-                <div id="ui-matches-played" style="font-size: 15px; font-weight: 900; color: #f8fafc; line-height: 1.1;">0</div>
-                <div style="font-size: 9.5px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Played</div>
+                <div id="ui-matches-played" style="font-size: 18px; font-weight: 900; color: #f8fafc; line-height: 1.1;">${p.matchesPlayed}</div>
+                <div style="font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Played</div>
             </div>
-            <div style="width: 1px; height: 22px; background: rgba(255,255,255,0.14);"></div>
+            <div style="width: 1px; height: 26px; background: rgba(255,255,255,0.15);"></div>
             <div style="flex: 1;">
-                <div id="ui-matches-wins" style="font-size: 15px; font-weight: 900; color: #4ade80; line-height: 1.1;">0</div>
-                <div style="font-size: 9.5px; font-weight: 800; color: #86efac; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Wins</div>
+                <div id="ui-matches-wins" style="font-size: 18px; font-weight: 900; color: #4ade80; line-height: 1.1;">${p.wins}</div>
+                <div style="font-size: 10px; font-weight: 800; color: #86efac; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Wins</div>
             </div>
-            <div style="width: 1px; height: 22px; background: rgba(255,255,255,0.14);"></div>
+            <div style="width: 1px; height: 26px; background: rgba(255,255,255,0.15);"></div>
             <div style="flex: 1;">
-                <div id="ui-matches-losses" style="font-size: 15px; font-weight: 900; color: #f87171; line-height: 1.1;">0</div>
-                <div style="font-size: 9.5px; font-weight: 800; color: #fca5a5; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Losses</div>
+                <div id="ui-matches-losses" style="font-size: 18px; font-weight: 900; color: #f87171; line-height: 1.1;">${p.losses}</div>
+                <div style="font-size: 10px; font-weight: 800; color: #fca5a5; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;">Losses</div>
             </div>
         `;
 
-        if (targetBox) {
-            targetBox.appendChild(statsBar);
+        const btn = modalContainer.querySelector('button');
+        if (btn && btn.parentNode) {
+            btn.parentNode.insertBefore(statsBox, btn);
+        } else {
+            modalContainer.appendChild(statsBox);
         }
-        renderProfileStats();
     }
 
     function injectWelcomeModal() {
@@ -142,7 +142,7 @@
             <div style="background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border: 2px solid #38bdf8; border-radius: 24px; padding: 26px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 45px rgba(56, 189, 248, 0.35); color: #fff;">
                 <div style="font-size: 42px; margin-bottom: 8px;">👑</div>
                 <h2 style="font-size: 20px; font-weight: 900; color: #f8fafc; margin-bottom: 4px;">Welcome to 3D Ludo!</h2>
-                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 18px;">Khelne se pehle apna profile name set karein (Welcome Bonus: 200 Coins):</p>
+                <p style="font-size: 13px; color: #94a3b8; margin-bottom: 18px;">Set your profile name before playing (Welcome Bonus: 200 Coins):</p>
                 
                 <div style="text-align: left; margin-bottom: 14px;">
                     <label style="font-size: 11px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px;">Choose Avatar</label>
@@ -157,7 +157,7 @@
 
                 <div style="text-align: left; margin-bottom: 20px;">
                     <label style="font-size: 11px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px;">Player Name</label>
-                    <input type="text" id="ob-player-input" maxlength="12" placeholder="Apna naam likhein..." style="width: 100%; box-sizing: border-box; padding: 12px 14px; margin-top: 6px; background: #020617; border: 1.5px solid #475569; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 700; outline: none;">
+                    <input type="text" id="ob-player-input" maxlength="12" placeholder="Enter your name..." style="width: 100%; box-sizing: border-box; padding: 12px 14px; margin-top: 6px; background: #020617; border: 1.5px solid #475569; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 700; outline: none;">
                 </div>
 
                 <button id="ob-submit-btn" type="button" style="width: 100%; padding: 13px; font-size: 15px; font-weight: 900; border: none; border-radius: 14px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
@@ -187,7 +187,7 @@
         submitBtn.addEventListener('click', () => {
             const chosenName = inputField.value.trim();
             if (!chosenName) {
-                alert("Kripya game shuru karne ke liye apna naam likhein!");
+                alert("Please enter your name to start playing!");
                 inputField.focus();
                 return;
             }
@@ -221,11 +221,12 @@
         });
     }
 
-    // अन्य स्क्रिप्ट से कॉल करने के लिए ग्लोबल हेल्पर
+    // Global helpers so your Profile Modal can call them when opened
     window.refreshLudoProfileStats = renderProfileStats;
+    window.injectLudoStatsIntoModal = injectStatsInsideProfileModal;
 
     window.addEventListener('DOMContentLoaded', () => {
-        injectProfileStatsUI();
+        removeOutsideStatsBar();
         if (isFirstTimeUser()) {
             setTimeout(injectWelcomeModal, 400);
         }

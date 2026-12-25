@@ -1,10 +1,20 @@
 // ========================================================
-// 3D LUDO ARENA - UNITY ADS ENGINE + AUTO-UPDATE POPUP
+// 3D LUDO ARENA - UNITY ADS ENGINE + SMART UPDATE LOGIC
 // ========================================================
+
+// Set deployment channel before building APK:
+// 'direct' -> Web / Direct APK (No update popup, no GitHub redirect)
+// 'indus'  -> Indus Appstore build (Redirects to Indus Appstore)
+// 'amazon' -> Amazon Appstore build (Redirects to Amazon Appstore)
+const APP_SOURCE = 'direct';
+
+const STORE_UPDATE_URLS = {
+    indus: 'https://www.indusappstore.com/',   // Replace with your live Indus Appstore link
+    amazon: 'https://www.amazon.in/gp/mas/dl/android?p=com.shadiva.ludo' // Replace with your live package name
+};
 
 let isBannerVisible = false;
 let pendingRewardCallback = null;
-let pendingInterstitialCallback = null;
 
 window.showGamePopup = function(title, message, btnText = 'OK') {
     let overlay = document.getElementById('custom-game-popup');
@@ -53,7 +63,6 @@ function initUnityAdsEngine() {
     return true;
 }
 
-// Callbacks triggered from MainActivity.java
 window.onUnityRewardCompleted = function() {
     const bridge = getUnityBridge();
     if (bridge) {
@@ -76,10 +85,9 @@ window.onUnityRewardFailed = function() {
         isBannerVisible = true;
         applyDynamicBannerPadding(true);
     }
-    window.showGamePopup('🎬 Ad Loading', 'Ad server se load ho rahi hai, 5 second baad dubara click karein.');
+    window.showGamePopup('🎬 Ad Loading', 'Ad is loading from the server. Please try again in 5 seconds.');
 };
 
-// Keep exact same global function names so other game files don't break
 window.showAdMobInterstitial = async function () {
     const bridge = getUnityBridge();
     if (!bridge) return false;
@@ -107,7 +115,7 @@ window.showPostMatchSocialAd = function () {
 window.showAdMobRewarded = async function (onRewardEarned) {
     const bridge = getUnityBridge();
     if (!bridge) {
-        window.showGamePopup('📱 App Required', 'Video Ad sirf Android App me chalti hai!');
+        window.showGamePopup('📱 App Required', 'Video ads are only available in the Android App!');
         return;
     }
     pendingRewardCallback = (typeof onRewardEarned === 'function') ? onRewardEarned : null;
@@ -135,10 +143,14 @@ const bootPoller = setInterval(() => {
 window.addEventListener('load', initUnityAdsEngine);
 
 // ========================================================
-// AUTO-UPDATE POPUP FOR OLD APK USERS (v1.3 & BELOW)
+// STORE-ONLY UPDATE POPUP (DISABLED FOR DIRECT APK / WEB)
 // ========================================================
 (function checkAppUpdate() {
-    const APK_DOWNLOAD_URL = 'https://github.com/3dludo-arena/ludo/releases/latest';
+    // Disable update popup completely for direct APK / GitHub Pages users
+    if (APP_SOURCE === 'direct') return;
+
+    const storeUrl = STORE_UPDATE_URLS[APP_SOURCE];
+    if (!storeUrl) return;
 
     setTimeout(() => {
         const isAndroidApp = !!(window.Capacitor || /wv|Android/i.test(navigator.userAgent));
@@ -152,15 +164,15 @@ window.addEventListener('load', initUnityAdsEngine);
                 overlay.style.cssText = 'position:fixed;inset:0;background:rgba(3,7,18,0.88);backdrop-filter:blur(6px);z-index:1000000;display:flex;align-items:center;justify-content:center;padding:20px;';
                 overlay.innerHTML = `
                     <div style="background:linear-gradient(180deg,#1e293b,#0f172a);border:2px solid #facc15;border-radius:20px;padding:24px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.9);font-family:'Segoe UI',sans-serif;color:#fff;">
-                        <div style="font-size:20px;font-weight:900;color:#facc15;margin-bottom:8px;">🚀 New Update v1.4!</div>
+                        <div style="font-size:20px;font-weight:900;color:#facc15;margin-bottom:8px;">🚀 New Update Available!</div>
                         <div style="font-size:13.5px;color:#e2e8f0;line-height:1.5;margin-bottom:18px;">
-                            Naya version aa gaya hai! Smooth gameplay aur Free Reward Coins ke liye abhi update karein. (Purana data safe rahega)
+                            A new version is available! Please update from the store for smoother gameplay and free reward coins. Your saved data will stay safe.
                         </div>
-                        <a href="${APK_DOWNLOAD_URL}" target="_blank" style="display:block;width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:15px;font-weight:800;text-decoration:none;margin-bottom:10px;box-sizing:border-box;">
+                        <a href="${storeUrl}" target="_blank" style="display:block;width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:15px;font-weight:800;text-decoration:none;margin-bottom:10px;box-sizing:border-box;">
                             ⬇️ Update Now
                         </a>
                         <button onclick="document.getElementById('update-app-popup').style.display='none'" style="background:transparent;border:none;color:#94a3b8;font-size:12.5px;cursor:pointer;padding:4px;">
-                            Baad me karenge
+                            Later
                         </button>
                     </div>
                 `;

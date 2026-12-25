@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>3D Ludo Arena - Main Home</title>
     <script src="capacitor.js"></script>
-    <script src="profile_setup.js"></script>
-    <script src="ads.js"></script>
+    <script src="profile_setup.js?v=2"></script>
+    <script src="ads.js?v=2"></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -409,6 +409,39 @@
 
         .modal-title { font-size: 18px; font-weight: 900; color: #f8fafc; }
 
+        /* PROFILE STATS BOX (INSIDE PROFILE MODAL) */
+        .profile-stats-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 8px;
+            padding: 12px 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 14px;
+            text-align: center;
+        }
+        .stat-item {
+            flex: 1;
+        }
+        .stat-num {
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+        .stat-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-top: 2px;
+        }
+        .stat-divider {
+            width: 1px;
+            height: 26px;
+            background: rgba(255,255,255,0.15);
+        }
+
         /* COMPACT VS COMPUTER POPUP STYLES */
         .bot-setup-card {
             background: linear-gradient(180deg, #0f2952 0%, #071630 100%);
@@ -674,7 +707,7 @@
         <div class="modal-card" style="border-color: #38bdf8;">
             <div style="font-size:34px;">🔗</div>
             <div class="modal-title">Join Online Room</div>
-            <p style="font-size:12px; color:#94a3b8;">Apne dost ka 4-digit Room Code daalein (Entry: 50 Coins):</p>
+            <p style="font-size:12px; color:#94a3b8;">Enter your friend's 4-digit Room Code (Entry: 50 Coins):</p>
             <input type="tel" id="join-room-input" class="code-input" maxlength="4" placeholder="1234" inputmode="numeric">
             <div class="modal-btns">
                 <button type="button" class="btn-modal-save" onclick="submitJoinRoomCode()">JOIN 🚀</button>
@@ -687,6 +720,25 @@
     <div id="profile-modal" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-title">Edit Profile</div>
+
+            <!-- STATS BOX INSIDE PROFILE MODAL -->
+            <div class="profile-stats-box" id="profile-modal-stats">
+                <div class="stat-item">
+                    <div class="stat-num" id="ui-matches-played" style="color: #f8fafc;">0</div>
+                    <div class="stat-lbl" style="color: #94a3b8;">Played</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-num" id="ui-matches-wins" style="color: #4ade80;">0</div>
+                    <div class="stat-lbl" style="color: #86efac;">Wins</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-num" id="ui-matches-losses" style="color: #f87171;">0</div>
+                    <div class="stat-lbl" style="color: #fca5a5;">Losses</div>
+                </div>
+            </div>
+
             <div style="display:flex; flex-direction:column; gap:6px; text-align:left;">
                 <label style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Choose Avatar</label>
                 <div class="avatar-picker">
@@ -715,7 +767,7 @@
         <div class="daily-box">
             <div style="font-size:42px; margin-bottom:6px;">🎁</div>
             <h2 style="font-size:22px; font-weight:900; color:#facc15; margin-bottom:6px;">Daily Reward!</h2>
-            <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">Har 24 ghante me game open karne par pao muft coins!</p>
+            <p style="font-size:13px; color:#cbd5e1; margin-bottom:18px;">Open the game every 24 hours to claim free coins!</p>
             <div style="background:rgba(0,0,0,0.4); padding:10px; border-radius:14px; border:1px solid #facc15; display:inline-flex; align-items:center; gap:8px; margin-bottom:18px;">
                 <span class="coin-icon" style="width:22px; height:22px; font-size:12px;">C</span>
                 <span style="font-size:20px; font-weight:900; color:#facc15;">+50 Coins</span>
@@ -763,7 +815,7 @@ let chosenBotPlayers = '2';
 function openBotColorPicker() {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
-        alert("⚠️ Kam se kam 50 coins hone chahiye match lagane ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
+        alert("⚠️ You need at least 50 coins to play a match!\nTap '+ Free' at the top to watch an ad and get free coins.");
         return;
     }
     document.getElementById('bot-color-modal').style.display = 'flex';
@@ -797,7 +849,7 @@ function confirmBotMatchPlay() {
 function openJoinCodeModal() {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
-        alert("⚠️ Kam se kam 50 coins hone chahiye room join karne ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
+        alert("⚠️ You need at least 50 coins to join a room!\nTap '+ Free' at the top to watch an ad and get free coins.");
         return;
     }
     const inp = document.getElementById('join-room-input');
@@ -813,7 +865,7 @@ function closeJoinCodeModal() {
 function submitJoinRoomCode() {
     const code = document.getElementById('join-room-input').value.trim();
     if (!/^\d{4}$/.test(code)) {
-        alert("Kripya sahi 4-digit Room Code daalein!");
+        alert("Please enter a valid 4-digit Room Code!");
         return;
     }
     closeJoinCodeModal();
@@ -982,6 +1034,9 @@ const DEFAULT_PROFILE = {
     xp: 45,
     gems: 150,
     coins: 200,
+    matchesPlayed: 0,
+    wins: 0,
+    losses: 0,
     lastDailyClaimTimestamp: 0
 };
 
@@ -994,7 +1049,7 @@ function getProfile() {
             localStorage.setItem(PROFILE_KEY, JSON.stringify(DEFAULT_PROFILE));
             return { ...DEFAULT_PROFILE };
         }
-        return JSON.parse(saved);
+        return { ...DEFAULT_PROFILE, ...JSON.parse(saved) };
     } catch (e) {
         return { ...DEFAULT_PROFILE };
     }
@@ -1014,12 +1069,19 @@ function loadProfile() {
     document.getElementById('ui-coins').innerText = Number(data.coins || 0).toLocaleString();
     document.getElementById('ui-xp').style.width = (data.xp || 45) + "%";
     selectedAvatarTemp = data.avatar;
+
+    const playedEl = document.getElementById('ui-matches-played');
+    const winsEl = document.getElementById('ui-matches-wins');
+    const lossesEl = document.getElementById('ui-matches-losses');
+    if (playedEl) playedEl.innerText = Number(data.matchesPlayed || 0);
+    if (winsEl) winsEl.innerText = Number(data.wins || 0);
+    if (lossesEl) lossesEl.innerText = Number(data.losses || 0);
 }
 
 function startPaidGame(redirectUrl) {
     const data = getProfile();
     if (Number(data.coins || 0) < 50) {
-        alert("⚠️ Kam se kam 50 Coins hone chahiye match khelne ke liye!\nUpar '+ Free' button se ad dekh kar free coins pao!");
+        alert("⚠️ You need at least 50 coins to play a match!\nTap '+ Free' at the top to watch an ad and get free coins.");
         return;
     }
     data.coins = Number(data.coins) - 50;
@@ -1128,7 +1190,7 @@ function startWatchingAd() {
         data.coins = Number(data.coins || 0) + 100;
         try { localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); } catch (e) {}
         loadProfile();
-        alert("🎉 Rewarded Ad Complete! +100 Free Coins aapke wallet me add ho gaye!");
+        alert("🎉 Rewarded Ad Complete! +100 Free Coins have been added to your wallet!");
     };
 
     if (typeof window.showAdMobRewarded === 'function') {
@@ -1142,6 +1204,14 @@ function openProfileModal() {
     const saved = getProfile();
     document.getElementById('edit-player-name').value = saved.name;
     selectAvatar(saved.avatar);
+
+    const playedEl = document.getElementById('ui-matches-played');
+    const winsEl = document.getElementById('ui-matches-wins');
+    const lossesEl = document.getElementById('ui-matches-losses');
+    if (playedEl) playedEl.innerText = Number(saved.matchesPlayed || 0);
+    if (winsEl) winsEl.innerText = Number(saved.wins || 0);
+    if (lossesEl) lossesEl.innerText = Number(saved.losses || 0);
+
     document.getElementById('profile-modal').style.display = 'flex';
 }
 
@@ -1159,7 +1229,7 @@ function selectAvatar(emoji) {
 function saveProfileData() {
     const nameInput = document.getElementById('edit-player-name').value.trim();
     if (!nameInput) {
-        alert("Kripya ek valid name dalein!");
+        alert("Please enter a valid name!");
         return;
     }
     let saved = getProfile();
