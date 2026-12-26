@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Royal Carrom 3D</title>
     <link rel="stylesheet" href="style.css?v=4">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Firebase SDK (Real-Time Room Sync & WebRTC Mic) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="../capacitor.js"></script>
     <script src="../ads.js?v=8"></script>
 
-    <!-- Mobile Error Catcher (F12 Console ki jagah screen par error dikhayega) -->
+    <!-- Mobile Error Catcher (screen par error dikhayega) -->
     <script>
         window.onerror = function (msg, url, line, col) {
             var box = document.getElementById('mobile-debug-box');
@@ -31,15 +31,13 @@
         <!-- Clean Minimal Top Header -->
         <header id="top-bar">
             <div class="top-right" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <button id="home-btn" class="icon-btn hidden" title="Back">←</button>
                 <button id="name-btn" class="icon-btn name-pill" title="Edit Player Name">👤 <span id="player-name-display">Player</span></button>
                 <div class="coin-pill">🪙 <span id="coin-count">300</span></div>
                 <button id="mic-btn" class="icon-btn mic-off hidden" title="Live Voice Mic">
                     <span id="mic-label">🎙️ Mic</span>
                     <span id="mic-bars" class="mic-bars"><i></i><i></i><i></i></span>
                 </button>
-                <!-- Hidden dummy buttons so game.js never crashes if it looks for them -->
-                <button id="home-btn" class="icon-btn hidden" style="display:none !important;" title="Home">🏠</button>
-                <button id="back-btn" class="icon-btn hidden" style="display:none !important;" title="Back">←</button>
                 <button id="mute-btn" class="icon-btn" title="Sound">🔊</button>
             </div>
         </header>
@@ -86,8 +84,8 @@
                 </div>
 
                 <!-- Back to Shadiva Arena Hub Button -->
-                <button type="button" onclick="window.location.href='../index.html'" class="action-card" style="background:rgba(15,23,42,0.9); border:1.5px solid rgba(255,255,255,0.28); margin-top:4px; padding:12px;">
-                    <span class="card-title" style="color:#f8fafc;">← BACK TO HUB</span>
+                <button type="button" onclick="window.location.href='../index.html'" class="action-card" style="background:rgba(15,23,42,0.92); border:1.5px solid rgba(255,255,255,0.28); margin-top:6px; padding:12px;">
+                    <span class="card-title" style="color:#f8fafc;">🏠 ← BACK TO HOME HUB</span>
                 </button>
             </div>
         </section>
@@ -96,7 +94,7 @@
         <section id="name-screen" class="screen hidden">
             <div class="modal-box">
                 <h2>👤 Set Your Player Name</h2>
-                <p class="muted">Displayed on scoreboard in Online &amp; Offline matches:</p>
+                <p class="muted">Displayed on scoreboard in both Carrom &amp; Ludo:</p>
                 <input type="text" id="player-name-input" maxlength="14" placeholder="Enter your name">
                 <div class="modal-btns">
                     <button id="save-name-btn" class="primary-btn">SAVE NAME ✓</button>
@@ -105,13 +103,13 @@
             </div>
         </section>
 
-        <!-- Quit / Skip Penalty Modal -->
+        <!-- Quit / Skip Penalty Modal (English Warning) -->
         <section id="quit-screen" class="screen hidden">
             <div class="modal-box">
                 <h2>⚠️ Leave Match?</h2>
-                <p class="muted">Leaving an Online / Room match midway applies a <strong>50 Coins</strong> skip penalty!</p>
+                <p class="muted">Leaving an Online / Room match midway will deduct <strong>50 Coins</strong> as a quit penalty!</p>
                 <div class="modal-btns">
-                    <button id="confirm-quit-btn" class="danger-btn">QUIT &amp; PAY 50 COINS FINE</button>
+                    <button id="confirm-quit-btn" class="danger-btn">QUIT &amp; PAY 50 COINS</button>
                     <button id="cancel-quit-btn" class="primary-btn">RESUME MATCH ▶</button>
                 </div>
             </div>
@@ -150,7 +148,7 @@
                     <p class="muted">Share Code or Invite Link (Entry: 🪙 50 Coins):</p>
                     <div id="room-code-display" class="code-box">4829</div>
                     <button id="copy-link-btn" class="link-btn">📋 COPY INVITE LINK</button>
-                    <button id="start-room-btn" class="primary-btn">START ROOM MATCH ▶</button>
+                    <button id="start-room-btn" class="primary-btn">⏳ WAITING FOR FRIEND...</button>
                 </div>
                 <div id="join-room-view" class="hidden">
                     <p class="muted">Enter 4-digit room code (Entry: 🪙 50 Coins):</p>
@@ -235,22 +233,25 @@
         </section>
     </div>
 
-    <!-- Ludo ke localStorage se Player Name Auto-Load -->
+    <!-- Shared Player Name Auto-Load (Carrom & Ludo Sync) -->
     <script>
         (function () {
             var savedName =
+                localStorage.getItem('shadiva_player_name') ||
                 localStorage.getItem('playerName') ||
                 localStorage.getItem('ludo_player_name') ||
                 localStorage.getItem('userName') ||
                 localStorage.getItem('player_name') ||
                 localStorage.getItem('name') ||
-                'Player';
-            var el = document.getElementById('player-name-display');
-            if (el) el.textContent = savedName;
-            var p1 = document.getElementById('p1-label');
-            if (p1) p1.textContent = savedName + ' (White)';
-            var inp = document.getElementById('player-name-input');
-            if (inp) inp.value = savedName;
+                '';
+            if (savedName && savedName.toLowerCase() !== 'sahil') {
+                var el = document.getElementById('player-name-display');
+                if (el) el.textContent = savedName;
+                var p1 = document.getElementById('p1-label');
+                if (p1) p1.textContent = savedName + ' (White)';
+                var inp = document.getElementById('player-name-input');
+                if (inp) inp.value = savedName;
+            }
         })();
     </script>
 

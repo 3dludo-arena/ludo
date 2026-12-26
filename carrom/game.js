@@ -1,4 +1,4 @@
-// Royal Carrom 3D - Firebase Real-Time Room Sync + WebRTC Live Voice Mic + AdMob Ads + Economy + Ludo Player Name Sync
+// Royal Carrom 3D - Firebase Real-Time Room Sync + WebRTC Live Voice Mic + AdMob Ads + Shared Name Sync + Full Board Fit
 
 const BOARD_HALF = 250;
 const POCKET_OFFSET = 223;
@@ -8,6 +8,8 @@ const STRIKER_RADIUS = 19.5;
 const BASELINE_Z = 185;
 const BASELINE_LIMIT = 146;
 const FRICTION = 0.988;
+
+const SHARED_NAME_KEY = 'shadiva_player_name';
 
 // Hub par wapas jane ka helper function
 window.goHomeHub = function () {
@@ -50,17 +52,24 @@ const POCKETS = [
     { x: POCKET_OFFSET, z: POCKET_OFFSET }
 ];
 
-// Ludo ke localStorage se player name auto-load
-const ludoSavedName =
-    localStorage.getItem('playerName') ||
-    localStorage.getItem('ludo_player_name') ||
-    localStorage.getItem('userName') ||
-    localStorage.getItem('player_name') ||
-    localStorage.getItem('name') ||
-    'Player';
+// Shared Name Loader (Ludo & Carrom sync)
+function getSharedSavedName() {
+    const rawName =
+        localStorage.getItem(SHARED_NAME_KEY) ||
+        localStorage.getItem('playerName') ||
+        localStorage.getItem('ludo_player_name') ||
+        localStorage.getItem('userName') ||
+        localStorage.getItem('player_name') ||
+        localStorage.getItem('name') ||
+        '';
+    return rawName.trim();
+}
+
+const initialSharedName = getSharedSavedName();
+const needsFirstTimeName = !initialSharedName || initialSharedName.toLowerCase() === 'sahil';
 
 let saveData = {
-    playerName: ludoSavedName,
+    playerName: needsFirstTimeName ? 'Player' : initialSharedName,
     coins: 300,
     unlocked: ['ivory'],
     equipped: 'ivory'
@@ -71,8 +80,10 @@ try {
     if (raw) {
         const parsed = JSON.parse(raw);
         saveData = { ...saveData, ...parsed };
-        if (ludoSavedName && ludoSavedName !== 'Player') {
-            saveData.playerName = ludoSavedName;
+        if (!needsFirstTimeName) {
+            saveData.playerName = initialSharedName;
+        } else if (saveData.playerName && saveData.playerName.toLowerCase() === 'sahil') {
+            saveData.playerName = 'Player';
         }
     }
 } catch (e) {}
@@ -80,6 +91,10 @@ try {
 function persistSave() {
     try {
         localStorage.setItem('royal_carrom_3d_v2', JSON.stringify(saveData));
+        if (saveData.playerName && saveData.playerName !== 'Player') {
+            localStorage.setItem(SHARED_NAME_KEY, saveData.playerName);
+            localStorage.setItem('playerName', saveData.playerName);
+        }
     } catch (e) {}
     const coinEl = document.getElementById('coin-count');
     if (coinEl) coinEl.textContent = saveData.coins;
@@ -134,7 +149,6 @@ function createRoomInFirebase(code) {
         createdAt: Date.now()
     });
 
-    // Host wait karega jab tak guest join na kare
     roomRef.on('value', (snap) => {
         const data = snap.val();
         if (!data) return;
@@ -178,7 +192,7 @@ function setupRoomShotListener() {
     roomRef.child('lastShot').on('value', (snap) => {
         const shot = snap.val();
         if (!shot || !shot.id || shot.id === lastShotId) return;
-        if (shot.by === myRole) return; // Apna khud ka shot ignore karo
+        if (shot.by === myRole) return;
 
         lastShotId = shot.id;
         isMoving = true;
@@ -269,7 +283,7 @@ async function setupWebRTC() {
 }
 
 // ==========================================================
-// ADMOB + CRAZYGAMES SDK ADS
+// ADMOB + CRAZYGAMES SDK ADS + FIRST-TIME NAME POPUP
 // ==========================================================
 let sdkReady = false;
 window.addEventListener('load', async () => {
@@ -283,6 +297,11 @@ window.addEventListener('load', async () => {
         document.getElementById('join-room-view').classList.remove('hidden');
         document.getElementById('room-code-input').value = inviteRoom;
         showScreen('room-screen');
+    } else if (needsFirstTimeName) {
+        // First time open: ask player name to sync across Carrom & Ludo
+        const inputEl = document.getElementById('player-name-input');
+        if (inputEl) inputEl.value = '';
+        showScreen('name-screen');
     }
 
     if (window.CrazyGames && window.CrazyGames.SDK) {
@@ -302,7 +321,6 @@ function sdkGameplay(action) {
 }
 
 function showRewardedAd(onReward) {
-    // 1. Android App (Capacitor AdMob via ../ads.js)
     if (typeof window.showAdMobRewarded === 'function') {
         window.showAdMobRewarded(onReward);
         return;
@@ -314,8 +332,6 @@ function showRewardedAd(onReward) {
             .catch(() => { if (onReward) onReward(); });
         return;
     }
-
-    // 2. Web Portal (CrazyGames SDK)
     if (sdkReady && window.CrazyGames && window.CrazyGames.SDK.ad) {
         sdkGameplay('stop');
         window.CrazyGames.SDK.ad.requestAd('rewarded', {
@@ -324,13 +340,10 @@ function showRewardedAd(onReward) {
         });
         return;
     }
-
-    // 3. Fallback (Browser testing)
     if (onReward) onReward();
 }
 
 function showInterstitialAd() {
-    // 1. Android App (Capacitor AdMob via ../ads.js)
     if (typeof window.showAdMobInterstitial === 'function') {
         window.showAdMobInterstitial();
         return;
@@ -339,8 +352,6 @@ function showInterstitialAd() {
         window.Capacitor.Plugins.AdMob.showInterstitial().catch(() => {});
         return;
     }
-
-    // 2. Web Portal (CrazyGames SDK)
     if (sdkReady && window.CrazyGames && window.CrazyGames.SDK.ad) {
         try { window.CrazyGames.SDK.ad.requestAd('midgame'); } catch (e) {}
     }
@@ -788,14 +799,14 @@ function isMyTurn() {
     return turn === 1;
 }
 
+// Square renderer + zoomed-out camera so board never cuts on mobile portrait
 function resizeRenderer() {
     const w = stage.clientWidth || window.innerWidth;
-    const h = stage.clientHeight || window.innerHeight * 0.62;
-    renderer.setSize(w, h);
-    camera.aspect = w / h;
-    const isPortrait = camera.aspect < 1;
-    const distScale = isPortrait ? Math.max(1.28, 1.05 / camera.aspect) : 1.05;
-    camera.position.set(0, 740 * distScale, 430 * distScale);
+    const h = stage.clientHeight || window.innerHeight * 0.6;
+    const size = Math.min(w, h);
+    renderer.setSize(size, size);
+    camera.aspect = 1;
+    camera.position.set(0, 920, 520);
     camera.lookAt(0, -8, 10);
     camera.updateProjectionMatrix();
 }
@@ -1195,13 +1206,20 @@ function finishMatch(winner) {
         sub.textContent = `Rival Won • Try Again!`;
     }
     showScreen('win-screen');
-    showInterstitialAd(); // Match end par AdMob Interstitial Ad
+    showInterstitialAd();
 }
 
 function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
     document.getElementById(id)?.classList.remove('hidden');
-    document.getElementById('home-btn')?.classList.toggle('hidden', id === 'home-screen');
+
+    const homeBtn = document.getElementById('home-btn');
+    if (homeBtn) {
+        const showBack = id === 'game-screen';
+        homeBtn.classList.toggle('hidden', !showBack);
+        homeBtn.style.display = showBack ? 'inline-flex' : 'none';
+    }
+
     const isOnlineMode = (mode === 'online' || mode === 'room') && id === 'game-screen';
     if (micBtn) micBtn.classList.toggle('hidden', !isOnlineMode);
     if (!isOnlineMode && micActive) disableVoiceMic();
@@ -1244,32 +1262,50 @@ function launchMatch(selectedMode, rivalName = 'Bot') {
 
 // UI Event Listeners
 document.getElementById('name-btn')?.addEventListener('click', () => {
-    document.getElementById('player-name-input').value = saveData.playerName;
+    document.getElementById('player-name-input').value = saveData.playerName === 'Player' ? '' : saveData.playerName;
     showScreen('name-screen');
 });
 document.getElementById('save-name-btn')?.addEventListener('click', () => {
     const cleaned = document.getElementById('player-name-input').value.trim();
-    if (cleaned) {
-        saveData.playerName = cleaned;
-        try { localStorage.setItem('playerName', cleaned); } catch (e) {}
-        persistSave();
+    if (!cleaned) {
+        alert('Please enter your player name.');
+        return;
     }
+    saveData.playerName = cleaned;
+    try {
+        localStorage.setItem(SHARED_NAME_KEY, cleaned);
+        localStorage.setItem('playerName', cleaned);
+    } catch (e) {}
+    persistSave();
     showScreen('home-screen');
 });
 document.getElementById('mute-btn')?.addEventListener('click', () => {
     soundOn = !soundOn;
     document.getElementById('mute-btn').textContent = soundOn ? '🔊' : '🔇';
 });
+// In-game Back button -> English 50 Coins quit warning for Online/Room
 document.getElementById('home-btn')?.addEventListener('click', () => {
-    if (matchInProgress && (mode === 'online' || mode === 'room') && !document.getElementById('game-screen').classList.contains('hidden')) {
-        document.getElementById('quit-screen').classList.remove('hidden'); return;
+    const inGame = !document.getElementById('game-screen').classList.contains('hidden');
+    if (matchInProgress && inGame && (mode === 'online' || mode === 'room')) {
+        document.getElementById('quit-screen')?.classList.remove('hidden');
+        return;
     }
-    matchInProgress = false; cleanupRoomListeners(); clearTimeout(botTimer); sdkGameplay('stop'); showScreen('home-screen');
+    matchInProgress = false;
+    cleanupRoomListeners();
+    clearTimeout(botTimer);
+    sdkGameplay('stop');
+    showScreen('home-screen');
 });
 document.getElementById('cancel-quit-btn')?.addEventListener('click', () => document.getElementById('quit-screen').classList.add('hidden'));
 document.getElementById('confirm-quit-btn')?.addEventListener('click', () => {
-    saveData.coins = Math.max(0, saveData.coins - 50); persistSave();
-    matchInProgress = false; cleanupRoomListeners(); clearTimeout(botTimer); sdkGameplay('stop'); showScreen('home-screen');
+    saveData.coins = Math.max(0, saveData.coins - 50);
+    persistSave();
+    document.getElementById('quit-screen').classList.add('hidden');
+    matchInProgress = false;
+    cleanupRoomListeners();
+    clearTimeout(botTimer);
+    sdkGameplay('stop');
+    showScreen('home-screen');
 });
 document.querySelectorAll('.back-btn').forEach(btn => {
     btn.onclick = () => { cleanupRoomListeners(); showScreen('home-screen'); };
